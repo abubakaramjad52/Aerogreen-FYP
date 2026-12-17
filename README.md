@@ -1,113 +1,145 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# AeroGreen — Smart Agriculture Platform (FYP 40% Evaluation Milestone)
 
-# Getting Started
+AeroGreen is a full-stack smart agriculture mobile platform engineered for Pakistani farmers using **React Native CLI (JavaScript/JSX)**, **Python FastAPI**, **PostgreSQL 18**, and **PostGIS 3.6**.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+> **Documentation Transparency Notice:** The four external Word/PDF reference documents listed in the prompt (`AeroGreen User Manual`, `AeroGreen-20-components.docx`, `Aerogreen.docx`, and `AeroGreen Mobile App Technical Proposal`) were not present inside the repository directory during implementation. All implemented features strictly follow the authoritative requirements in the development specification without inventing contents of missing files.
 
-## Step 1: Start Metro
+---
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Technology Stack
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+| Layer | Technology |
+| :--- | :--- |
+| **Mobile Frontend** | React Native Community CLI `0.89.0`, React `19.3.0`, JavaScript/JSX (no Expo, no TypeScript), React Navigation v7 (Native Stack, Drawer, Custom 5-Tab Bottom Bar), Context API, Axios, React Hook Form + Zod, `react-native-maps`, `@react-native-community/geolocation`, `react-native-keychain`, `react-native-svg` + `lucide-react-native` |
+| **Backend API** | Python 3.13, FastAPI, Uvicorn, SQLAlchemy 2.x, Pydantic v2, Psycopg v3, Alembic, Argon2id (`argon2-cffi`), PyJWT, GeoAlchemy2, Shapely, PyProj, HTTPX |
+| **Spatial Database** | PostgreSQL 18.3 + PostGIS 3.6.0 (`geometry(Polygon, 4326)`, GiST spatial indexes, WGS84 geography metric calculations) |
+| **External Data Providers** | Open-Meteo Forecast API (CC-BY-4.0), Open-Meteo Elevation / Copernicus DEM 90m, ISRIC SoilGrids v2.0 (250m modelled soil grid), OpenStreetMap Overpass & Nominatim (ODbL), Esri World Imagery & OSM tiles |
 
-```sh
-# Using npm
+---
+
+## Prerequisites
+
+- **Node.js** `>= 22.11.0` (verified on `v22.19.0`) & **npm** (`10.9.3`)
+- **Python** `3.13` (recommended for prebuilt `pyproj` binary wheel)
+- **PostgreSQL 18** with **PostGIS 3.6** extension installed (`/Library/PostgreSQL/18` on macOS)
+- **Java JDK 17** & **Android Studio / Android SDK** (`ANDROID_HOME` configured)
+
+---
+
+## 1. PostgreSQL & PostGIS Setup
+
+### Option A — Local Project PostgreSQL Cluster (macOS, no sudo required)
+```bash
+# Initialize cluster (first time only)
+/Library/PostgreSQL/18/bin/initdb -D backend/.pgdata -U postgres --auth=trust --encoding=UTF8 --locale=en_US.UTF-8
+
+# Start PostgreSQL on port 5432
+/Library/PostgreSQL/18/bin/pg_ctl -D backend/.pgdata -l backend/.pgdata/postgres.log -o "-p 5432 -k /tmp" start
+
+# Create database and enable PostGIS
+/Library/PostgreSQL/18/bin/createdb -h localhost -p 5432 -U postgres aerogreen
+/Library/PostgreSQL/18/bin/psql -h localhost -p 5432 -U postgres -d aerogreen -c "CREATE EXTENSION IF NOT EXISTS postgis;"
+```
+
+### Option B — System PostgreSQL Service
+Create a database named `aerogreen`, enable PostGIS (`CREATE EXTENSION IF NOT EXISTS postgis;`), and update `DATABASE_URL` in `backend/.env`.
+
+---
+
+## 2. Backend Setup (FastAPI + Alembic)
+
+```bash
+cd backend
+python3.13 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# Copy environment template and review secrets
+cp .env.example .env
+
+# Run Alembic migrations (creates all 22 normalized tables + PostGIS GiST indexes)
+alembic upgrade head
+
+# Seed default roles and 12 Pakistani crops + FAO/PARC thresholds
+PYTHONPATH=. python -m app.database.seed
+
+# Start FastAPI server (reachable by emulator & LAN devices on port 8000)
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+- **Swagger UI:** `http://localhost:8000/docs`
+- **ReDoc:** `http://localhost:8000/redoc`
+- **Health / Readiness:** `http://localhost:8000/health` and `http://localhost:8000/ready`
+
+### Development OTP Delivery
+When `APP_ENV=development` and `DEV_OTP_CONSOLE_ENABLED=true`, 6-digit account verification and password reset codes are printed directly in the `uvicorn` terminal window:
+```text
+[AeroGreen DEV OTP] purpose=account_verification user=farmer@example.com code=482913 expires_in=10m
+```
+This mechanism is strictly disabled whenever `APP_ENV=production`.
+
+---
+
+## 3. Mobile Frontend Setup (React Native CLI)
+
+```bash
+# From repository root
+npm install
+
+# Start Metro bundler
 npm start
 
-# OR using Yarn
-yarn start
-```
-
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
+# In a second terminal — run on Android Emulator or connected Android device
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
+### Android Emulator vs Physical Device Networking
+- **Android Emulator:** Automatically defaults to `http://10.0.2.2:8000/api/v1` (reaches host machine `localhost:8000`). Debug builds enable Android cleartext HTTP exclusively for local development; release builds enforce HTTPS.
+- **iOS Simulator:** Automatically defaults to `http://127.0.0.1:8000/api/v1`.
+- **Physical Android Device:** Run `adb reverse tcp:8000 tcp:8000` (or set your computer's LAN IP such as `http://192.168.1.15:8000/api/v1` inside **Settings → Developer Backend Server URL**).
 
-New apps use Swift Package Manager (SPM) for iOS dependencies. `init` sets this up for you, so you do not need CocoaPods or `pod install`.
+### Native Permissions (Android & iOS)
+- **Android (`android/app/src/main/AndroidManifest.xml`):** Configured with `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `CAMERA`, `READ_MEDIA_IMAGES`, and `READ_EXTERNAL_STORAGE` (`maxSdkVersion="32"`).
+- **iOS (`ios/AeroGreenfyp/Info.plist`):** Configured with `NSLocationWhenInUseUsageDescription`, `NSCameraUsageDescription`, and `NSPhotoLibraryUsageDescription`.
 
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
+### Optional Google Maps API Key
+`MapScreen` uses open tile layers (OpenStreetMap Standard, Esri World Imagery Satellite, Esri Reference Labels Hybrid, OpenTopoMap Terrain) over `react-native-maps` so map layers render immediately without requiring a paid key. To enable native Google Maps base tiles, add the following line to `android/local.properties`:
+```properties
+GOOGLE_MAPS_API_KEY=your_google_maps_api_key_here
 ```
 
-When you add or remove a native library, the next iOS build picks up the change. To refresh the Swift Package Manager setup by hand, run:
+---
 
-```sh
-npx react-native spm update
+## 4. Running Automated Tests
+
+### Backend Integration Tests (Live PostgreSQL + PostGIS)
+```bash
+cd backend
+.venv/bin/pytest -v
+```
+Tests cover health/PostGIS readiness, registration/OTP/login/refresh-rotation/logout/password-reset, OTP expiration, polygon validation & self-intersection rejection, PostGIS area/perimeter calculations, boundary versioning, land/crop analysis (agricultural, built-up, and unavailable states), cross-user data isolation, crop seasons, tasks, notifications, and dashboard totals.
+
+### Frontend Unit Tests (Jest)
+```bash
+npm test -- --watchAll=false
 ```
 
-If `init` printed a warning that the Swift Package Manager setup failed, run this command in the project folder, then try again:
+---
 
-```sh
-npx react-native spm add --deintegrate
-```
+## 5. Known Limitations (40% Evaluation Scope)
 
-#### Using CocoaPods instead
+- **NDVI / Satellite Crop Health:** Marked as *Pending Integration*; synthetic NDVI readings are never generated.
+- **Live SMS/Email OTP Provider:** Local evaluation uses the development-only backend console delivery; SMTP/SMS provider credentials are required for production.
+- **Push Notifications (FCM/APNs):** Database-backed in-app notifications are fully functional; push notifications are not configured yet.
+- **Support Ticketing & Partner Services:** Marketplace, Machinery Booking, Irrigation Advisory, Agronomist Advisory, and live support ticketing are transparently marked as *Planned* without simulated transactions.
+- **Modelled Soil & Reference Land Cover:** SoilGrids 250m values are modelled estimates (not lab tests). When live Overpass/SoilGrids APIs are unreachable inside evaluation zones (Faisalabad Cropland / Lahore Urban), AeroGreen clearly tags fallback records as **Demonstration Data**.
 
-To create a new app with CocoaPods, add `--skip-spm` to the `init` command:
+---
 
-```sh
-npx @react-native-community/cli@latest init MyApp --skip-spm
-```
+## 6. Project Documentation
 
-To switch an existing app from Swift Package Manager to CocoaPods, run:
-
-```sh
-npx react-native spm deinit
-bundle install
-cd ios && bundle exec pod install
-```
-
-With CocoaPods, run `bundle exec pod install` again each time you update your native dependencies. For more information, see the [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- [Architecture Overview](docs/ARCHITECTURE.md)
+- [PostgreSQL & PostGIS Database Schema](docs/DATABASE.md)
+- [REST API Documentation](docs/API_DOCUMENTATION.md)
+- [FYP Evaluation & Viva Guide](docs/EVALUATION_GUIDE.md)
+- [Requirements Traceability & Implementation Status](docs/IMPLEMENTATION_STATUS.md)

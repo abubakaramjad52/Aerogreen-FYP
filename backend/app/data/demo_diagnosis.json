@@ -1,0 +1,202 @@
+{
+  "disclaimer": "Demonstration Analysis — Not a verified AI diagnosis. Results are deterministic educational reference scenarios until a trained and independently validated ML model is deployed. Always confirm with laboratory testing or a qualified agricultural expert.",
+  "scenarios": {
+    "nitrogen_deficiency": {
+      "condition_code": "nitrogen_deficiency",
+      "condition_name": "Nitrogen Deficiency",
+      "condition_category": "Nutrient Deficiency",
+      "detector_domain": "deficiency",
+      "illustrative_score": 84.0,
+      "severity": "Moderate (Demo)",
+      "alternative_conditions": [
+        {
+          "name": "Sulfur Deficiency",
+          "category": "Nutrient Deficiency",
+          "note": "Causes uniform yellowing too, but starts on younger upper leaves rather than older lower leaves."
+        },
+        {
+          "name": "Water Stress / Waterlogging",
+          "category": "Abiotic Environmental Stress",
+          "note": "Prolonged standing water restricts root nitrogen uptake and mimics chlorosis."
+        }
+      ],
+      "visible_symptoms": [
+        "Yellowing (chlorosis) beginning on older, lower leaves",
+        "Pale green foliage progressing from leaf tip along the midrib",
+        "Reduced vegetative growth and weaker stem vigor"
+      ],
+      "possible_causes": [
+        "Low available soil nitrogen or leaching after heavy rain or flood irrigation",
+        "Low soil organic matter common in irrigated alluvial plains",
+        "Compacted or waterlogged root zone reducing nutrient absorption"
+      ],
+      "recommended_next_steps": [
+        "Review soil nutrient availability and recent fertilizer application records",
+        "Confirm through a laboratory soil test or leaf tissue analysis",
+        "Follow crop-specific split nitrogen recommendations from provincial extension guidelines"
+      ],
+      "preventive_guidance": [
+        "Apply nitrogen in split doses matched to key growth stages instead of a single heavy broadcast",
+        "Incorporate organic compost or legume rotations to improve nitrogen retention",
+        "Avoid excessive flood irrigation immediately after nitrogen application"
+      ],
+      "data_source": "AeroGreen Curated Plant Nutrition Reference (FAO / PARC — Demonstration Scenario A)"
+    },
+    "magnesium_deficiency": {
+      "condition_code": "magnesium_deficiency",
+      "condition_name": "Magnesium Deficiency",
+      "condition_category": "Nutrient Deficiency",
+      "detector_domain": "deficiency",
+      "illustrative_score": 82.0,
+      "severity": "Moderate (Demo)",
+      "alternative_conditions": [
+        {
+          "name": "Iron Deficiency",
+          "category": "Nutrient Deficiency",
+          "note": "Also causes interveinal chlorosis, but appears first on the youngest upper leaves."
+        },
+        {
+          "name": "Manganese Deficiency",
+          "category": "Nutrient Deficiency",
+          "note": "Produces interveinal yellowing on younger leaves often with small tan necrotic specks."
+        }
+      ],
+      "visible_symptoms": [
+        "Yellowing between leaf veins (interveinal chlorosis)",
+        "Green veins contrasting clearly against pale yellow surrounding tissue",
+        "Symptoms appearing first on older, mature lower leaves"
+      ],
+      "possible_causes": [
+        "Imbalanced soil pH or leached sandy soils low in exchangeable magnesium",
+        "Excessive potassium or calcium competition suppressing root magnesium uptake",
+        "Cool, wet root zones slowing cation movement"
+      ],
+      "recommended_next_steps": [
+        "Review soil pH and cation balance (K:Mg ratio) through soil testing",
+        "Confirm magnesium availability through laboratory soil or leaf tissue testing",
+        "Seek crop-specific nutrient guidance before applying magnesium amendments"
+      ],
+      "preventive_guidance": [
+        "Avoid heavy single-nutrient potassium applications without a soil test",
+        "Maintain organic matter and balanced cation nutrition across crop cycles"
+      ],
+      "data_source": "AeroGreen Curated Plant Nutrition Reference (FAO / IPNI — Demonstration Scenario B)"
+    },
+    "early_blight": {
+      "condition_code": "early_blight",
+      "condition_name": "Early Blight",
+      "condition_category": "Possible Fungal Disease",
+      "detector_domain": "disease",
+      "illustrative_score": 86.0,
+      "severity": "Moderate Foliar Risk (Demo)",
+      "alternative_conditions": [
+        {
+          "name": "Leaf Spot (Septoria / Cercospora)",
+          "category": "Possible Fungal Disease",
+          "note": "Produces smaller circular lesions with gray centers without prominent concentric target rings."
+        },
+        {
+          "name": "Bacterial Spot",
+          "category": "Possible Bacterial Disease",
+          "note": "Forms small dark greasy water-soaked spots that require non-fungicidal management."
+        }
+      ],
+      "visible_symptoms": [
+        "Dark brown necrotic leaf spots starting on lower mature foliage",
+        "Concentric target-like ring patterns within older lesions",
+        "Yellowing halo surrounding affected leaf tissue"
+      ],
+      "possible_causes": [
+        "Alternaria solani fungal spores surviving on infected crop debris or soil surface",
+        "Warm temperatures paired with overhead irrigation, rain splash, or prolonged morning dew",
+        "Dense canopy spacing restricting leaf drying and airflow"
+      ],
+      "recommended_next_steps": [
+        "Inspect nearby plants and lower leaves across the field to assess spread",
+        "Review moisture and irrigation practices to keep foliage dry overnight",
+        "Seek confirmation from a local agricultural expert before selecting a treatment"
+      ],
+      "preventive_guidance": [
+        "Practice a 2–3 year crop rotation away from tomato, potato, and eggplant",
+        "Clear infected residues after harvest and use furrow or drip irrigation",
+        "Maintain balanced nutrition and adequate row spacing"
+      ],
+      "data_source": "AeroGreen Curated Plant Pathology Reference (FAO / PARC — Demonstration Scenario C)"
+    },
+    "healthy_plant": {
+      "condition_code": "healthy_plant",
+      "condition_name": "Healthy Plant",
+      "condition_category": "Healthy Reference Sample",
+      "detector_domain": "healthy",
+      "illustrative_score": 91.0,
+      "severity": "None Detected (Reference Sample)",
+      "alternative_conditions": [
+        {
+          "name": "Early Sub-Visual Stress",
+          "category": "Monitoring Reminder",
+          "note": "Early root, moisture, or nutrient stress may not yet appear on upper leaves."
+        }
+      ],
+      "visible_symptoms": [
+        "Uniform vibrant green foliage with intact leaf margins and clear veins",
+        "No obvious necrotic lesions, powdery mildew, or interveinal chlorosis visible in reference sample"
+      ],
+      "possible_causes": [
+        "Balanced moisture, sunlight, and nutrient availability in the reference sample"
+      ],
+      "recommended_next_steps": [
+        "Continue routine weekly scouting of both upper and lower leaf surfaces",
+        "Maintain scheduled irrigation and balanced crop-stage fertilization",
+        "Inspect leaf undersides periodically for early signs of sap-sucking pests"
+      ],
+      "preventive_guidance": [
+        "Keep field bunds clear of weed hosts that harbor whiteflies or aphids",
+        "Record sowing dates and seasonal soil tests to sustain long-term soil fertility"
+      ],
+      "data_source": "AeroGreen Healthy Plant Reference (Demonstration Scenario D)"
+    },
+    "unknown_condition": {
+      "condition_code": "unknown_condition",
+      "condition_name": "Inconclusive / Unknown Condition",
+      "condition_category": "Unknown or Inconclusive Condition",
+      "detector_domain": "inconclusive",
+      "illustrative_score": null,
+      "severity": null,
+      "alternative_conditions": [
+        {
+          "name": "Possible Pest Damage",
+          "category": "Pest-Related Damage",
+          "note": "Chewing holes, stippling, or leaf mining require inspecting leaf undersides for insects."
+        },
+        {
+          "name": "Water or Heat Stress",
+          "category": "Abiotic Environmental Stress",
+          "note": "Wilting, leaf roll, or sunscald can resemble infectious or nutrient disorders."
+        },
+        {
+          "name": "Nutrient or Infectious Disorder",
+          "category": "Requires Verified Model / Expert",
+          "note": "Arbitrary user images are never randomly assigned a disease or nutrient deficiency."
+        }
+      ],
+      "visible_symptoms": [
+        "Image decoded and validated successfully, but no trained AI classification model is deployed yet",
+        "Visual symptoms cannot be conclusively classified for arbitrary user photographs in demonstration mode"
+      ],
+      "possible_causes": [
+        "Live CNN plant disease and nutrient deficiency inference models are scheduled for the next milestone",
+        "Lighting, focus, distance, or overlapping symptoms may also require physical leaf inspection"
+      ],
+      "recommended_next_steps": [
+        "Retake a sharp, well-lit close-up photo showing both affected and healthy parts of the leaf",
+        "Consult a local agricultural extension officer or plant clinic with a fresh physical sample",
+        "For FYP evaluation walkthroughs, select one of the documented Demonstration Scenarios (A–D)"
+      ],
+      "preventive_guidance": [
+        "Never apply chemical pesticides or fertilizers solely on an unconfirmed visual guess",
+        "Track irrigation timing, recent weather extremes, and fertilizer history alongside field photos"
+      ],
+      "data_source": "AeroGreen Inconclusive Handling Policy (Scenario E — No Random Classification)"
+    }
+  }
+}

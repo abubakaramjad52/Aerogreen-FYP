@@ -35,7 +35,11 @@
 		<true/>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string>AeroGreen uses your location to center the GIS map on your field and fetch local agricultural weather.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>AeroGreen AI Crop Doctor requires camera access to photograph plant leaves, stems, or fruits for health analysis.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>AeroGreen AI Crop Doctor requires photo library access so you can upload existing plant images for health analysis.</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

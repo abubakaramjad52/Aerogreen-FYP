@@ -1,0 +1,90 @@
+from contextlib import asynccontextmanager
+import logging
+
+from fastapi import FastAPI, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from app.core.config import get_settings
+from app.database.connection import SessionLocal, check_database_ready
+from app.database.seed import seed_reference_data
+from app.routers import (
+    analytics,
+    auth,
+    crop_doctor,
+    crops,
+    dashboard,
+    fields,
+    gis,
+    notifications,
+    tasks,
+    users,
+    weather,
+)
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s [%(name)s] %(message)s")
+settings = get_settings()
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Ensure default roles and reference Pakistani crop thresholds exist on startup.
+    try:
+        with SessionLocal() as db:
+            seed_reference_data(db)
+    except Exception as exc:
+        logging.getLogger("aerogreen").warning("Startup seed skipped: %s", exc)
+    yield
+
+
+app = FastAPI(
+    title=settings.app_name,
+    version="1.0.0",
+    description=(
+        "AeroGreen Smart Agriculture Platform REST API (FYP 40% Evaluation Milestone). "
+        "Provides JWT authentication, PostgreSQL/PostGIS field boundary management & versioning, "
+        "evidence-based land-cover and soil analytics, preliminary crop suitability, weather, "
+        "crop seasons, tasks, and notifications."
+    ),
+    docs_url="/docs",
+    redoc_url="/redoc",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origin_list if settings.is_production else ["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/health", tags=["System"])
+def health():
+    return {"status": "ok", "service": settings.app_name, "environment": settings.app_env}
+
+
+@app.get("/ready", tags=["System"])
+def ready():
+    ok, info = check_database_ready()
+    if not ok:
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={"status": "not_ready", "database": "unreachable", "detail": info},
+        )
+    return {"status": "ready", "database": "connected", "postgis_version": info}
+
+
+prefix = settings.api_v1_prefix
+app.include_router(auth.router, prefix=prefix)
+app.include_router(users.router, prefix=prefix)
+app.include_router(dashboard.router, prefix=prefix)
+app.include_router(fields.router, prefix=prefix)
+app.include_router(gis.router, prefix=prefix)
+app.include_router(analytics.router, prefix=prefix)
+app.include_router(weather.router, prefix=prefix)
+app.include_router(crops.router, prefix=prefix)
+app.include_router(crop_doctor.router, prefix=prefix)
+app.include_router(tasks.router, prefix=prefix)
+app.include_router(notifications.router, prefix=prefix)
