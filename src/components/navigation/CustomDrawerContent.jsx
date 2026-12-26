@@ -1,5 +1,6 @@
+import {feedback} from '../../utils/feedback';
 import React from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Bell,
@@ -51,14 +52,13 @@ export function CustomDrawerContent({ navigation }) {
   }
 
   function confirmLogout() {
-    Alert.alert('Log Out', 'Are you sure you want to log out of AeroGreen?', [
+    feedback.confirm('Log out?', 'Are you sure you want to log out of AeroGreen?', [
       { text: 'Cancel', style: 'cancel' },
       {
-        text: 'Log Out',
-        style: 'destructive',
+        text: 'Log out',
         onPress: () => {
           navigation.closeDrawer();
-          logout();
+          return logout();
         },
       },
     ]);

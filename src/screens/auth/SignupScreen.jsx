@@ -1,5 +1,6 @@
+import {feedback} from '../../utils/feedback';
 import React, { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -20,6 +21,7 @@ import {
 import { AuthCheckbox } from '../../components/auth/AuthCheckbox';
 import { AuthInput } from '../../components/auth/AuthInput';
 import { AuthShell } from '../../components/auth/AuthShell';
+import { publicTypes } from '../../constants/accountTypes';
 import { ROUTES } from '../../constants/routes';
 import { useLanguage } from '../../context/LanguageContext';
 import { authService } from '../../services/authService';
@@ -74,6 +76,7 @@ export function SignupScreen({ navigation }) {
   } = useForm({
     resolver: zodResolver(signupSchema),
     defaultValues: {
+      account_type: 'farmer',
       full_name: '',
       email: '',
       phone: '+92',
@@ -92,6 +95,7 @@ export function SignupScreen({ navigation }) {
     },
   });
 
+  const type = watch('account_type');
   const passwordValue = watch('password');
   const selectedProvince = watch('province');
   const selectedMgmt = watch('farm_management_type');
@@ -111,6 +115,7 @@ export function SignupScreen({ navigation }) {
         ? parseInt(values.farming_experience_years, 10)
         : null;
       const result = await authService.register({
+        account_type: values.account_type,
         full_name: values.full_name.trim(),
         email: values.email.trim().toLowerCase(),
         phone: values.phone.trim(),
@@ -121,9 +126,9 @@ export function SignupScreen({ navigation }) {
         district: values.district.trim(),
         tehsil_or_city: values.tehsil_or_city?.trim() || null,
         village_or_locality: values.village_or_locality?.trim() || null,
-        farming_experience_years: Number.isFinite(expNum) ? expNum : null,
-        farm_management_type: values.farm_management_type || null,
-        primary_crop_interests: selectedCrops,
+        farming_experience_years: values.account_type === 'farmer' && Number.isFinite(expNum) ? expNum : null,
+        farm_management_type: values.account_type === 'farmer' ? values.farm_management_type || null : null,
+        primary_crop_interests: values.account_type === 'farmer' ? selectedCrops : [],
         accept_terms: values.accept_terms,
         accept_privacy: values.accept_privacy,
         accept_account_processing: values.accept_account_processing,
@@ -137,7 +142,7 @@ export function SignupScreen({ navigation }) {
           devNotice: result.dev_notice,
         });
       } else {
-        Alert.alert(
+        feedback.success(
           'Account Created',
           'Your AeroGreen account is ready. Please sign in with your credentials.',
           [
@@ -170,7 +175,7 @@ export function SignupScreen({ navigation }) {
     <AuthShell compactHeader onBack={() => navigation.goBack()}>
       <Text style={styles.heading}>Create Account</Text>
       <Text style={styles.subheading}>
-        Register your AeroGreen farmer account
+        Choose how you will use AeroGreen.
       </Text>
 
       {serverError ? (
@@ -178,6 +183,18 @@ export function SignupScreen({ navigation }) {
           <Text style={styles.errorBannerText}>{serverError}</Text>
         </View>
       ) : null}
+
+      <Text style={styles.sectionLabel}>Account type</Text>
+      <View style={styles.chipRow}>
+        {publicTypes.map(([key,label])=>(
+          <Pressable key={key} accessibilityRole="radio" accessibilityState={{checked:type===key}}
+            style={[styles.chip,type===key && styles.chipActive]}
+            onPress={()=>setValue('account_type',key,{shouldValidate:true})}>
+            <Text style={[styles.chipText,type===key && styles.chipTextActive]}>{label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text style={styles.subheading}>{publicTypes.find(item=>item[0]===type)?.[2]}</Text>
 
       {/* Section 1: Account Credentials */}
       <Text style={styles.sectionLabel}>Account Credentials</Text>
@@ -277,7 +294,7 @@ export function SignupScreen({ navigation }) {
       />
 
       {/* Section 2: Farmer Profile */}
-      <Text style={[styles.sectionLabel, styles.sectionGap]}>Farmer Profile</Text>
+      <Text style={[styles.sectionLabel, styles.sectionGap]}>Location & profile</Text>
 
       <Text style={styles.fieldCaption}>Province *</Text>
       <View style={styles.chipRow}>
@@ -339,6 +356,7 @@ export function SignupScreen({ navigation }) {
         )}
       />
 
+      {type === 'farmer' && <>
       <Controller
         control={control}
         name="farming_experience_years"
@@ -387,6 +405,7 @@ export function SignupScreen({ navigation }) {
         })}
       </View>
 
+      </>}
       {/* Section 3: Consents */}
       <Text style={[styles.sectionLabel, styles.sectionGap]}>
         Consents &amp; Privacy
@@ -442,7 +461,7 @@ export function SignupScreen({ navigation }) {
       </View>
 
       <AuthPrimaryButton
-        title="Create Farmer Account"
+        title="Create Account"
         onPress={handleSubmit(onSubmit)}
         loading={submitting}
       />

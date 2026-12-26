@@ -1,5 +1,6 @@
+import {feedback} from '../../utils/feedback';
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
@@ -27,7 +28,7 @@ export function EditProfileScreen({ navigation }) {
 
   async function handleSave() {
     if (fullName.trim().length < 2) {
-      Alert.alert('Validation Error', 'Full name must be at least 2 characters.');
+      feedback.warning('Check your details', 'Full name must be at least 2 characters.');
       return;
     }
     setSaving(true);
@@ -43,10 +44,10 @@ export function EditProfileScreen({ navigation }) {
         farm_management_type: managementType.trim() || null,
       });
       await refreshUser();
-      Alert.alert('Profile Updated', 'Your profile changes have been saved to PostgreSQL.');
+      feedback.success('Profile updated');
       navigation.goBack();
     } catch (err) {
-      Alert.alert('Update Failed', extractApiError(err));
+      feedback.error('Update Failed', extractApiError(err));
     } finally {
       setSaving(false);
     }
@@ -88,6 +89,7 @@ export function EditProfileScreen({ navigation }) {
             onChangeText={setVillage}
             autoCapitalize="words"
           />
+          {user?.roles?.includes('farmer') && <>
           <TextInputField
             label="Farming Experience (Years)"
             value={experience}
@@ -101,6 +103,7 @@ export function EditProfileScreen({ navigation }) {
             placeholder="Owner, Tenant, Farm Manager"
             autoCapitalize="words"
           />
+          </>}
           <Button title="Save Changes" onPress={handleSave} loading={saving} />
         </Card>
       </ScrollView>

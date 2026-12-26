@@ -1,3 +1,4 @@
+import {currentRole, roleNames} from '../../constants/accountTypes';
 import React, { useCallback } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -39,9 +40,9 @@ export function ProfileScreen({ navigation }) {
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{getInitials(user?.full_name)}</Text>
           </View>
-          <Text style={styles.name}>{user?.full_name || 'Farmer'}</Text>
+          <Text style={styles.name}>{user?.full_name || 'Account'}</Text>
           <View style={styles.badgeRow}>
-            <StatusBadge label={(user?.roles?.[0] || 'farmer').toUpperCase()} tone="success" />
+            <StatusBadge label={(roleNames[currentRole(user)] || 'Account').toUpperCase()} tone="success" />
             <StatusBadge
               label={user?.is_verified ? 'Verified Account' : 'Unverified'}
               tone={user?.is_verified ? 'info' : 'warning'}
@@ -73,7 +74,7 @@ export function ProfileScreen({ navigation }) {
           </View>
         </Card>
 
-        <Card style={styles.card}>
+        {currentRole(user) === 'farmer' && <Card style={styles.card}>
           <Text style={styles.sectionTitle}>Farming Preferences</Text>
           <View style={styles.detailPair}>
             <Text style={styles.detailLabel}>Management Type</Text>
@@ -99,7 +100,7 @@ export function ProfileScreen({ navigation }) {
               Crops: {(profile.primary_crop_interests || []).join(', ') || 'None selected'}
             </Text>
           </View>
-        </Card>
+        </Card>}
 
         <Button
           title="Edit Profile"

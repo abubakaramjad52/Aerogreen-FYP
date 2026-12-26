@@ -1,7 +1,7 @@
+import {feedback} from '../../utils/feedback';
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -33,6 +33,7 @@ function suitabilityTone(category) {
 export function PolygonAnalyticsScreen({ navigation, route }) {
   const { runId, initialRun = null, geometry = null, editingFieldId = null } = route?.params || {};
   const [run, setRun] = useState(initialRun);
+  const conditions = run?.crop_conditions;
   const [loading, setLoading] = useState(!initialRun);
   const [polling, setPolling] = useState(false);
   const [error, setError] = useState(null);
@@ -81,6 +82,7 @@ export function PolygonAnalyticsScreen({ navigation, route }) {
     try {
       const next = await analyticsService.startAnalysisRun({
         geometry: geom,
+        crop_conditions: conditions || route.params?.conditions || null,
         parcel_id: run?.parcel_id || editingFieldId || null,
         allow_demo_fallback: true,
       });
@@ -90,7 +92,7 @@ export function PolygonAnalyticsScreen({ navigation, route }) {
       });
       if (completed) setRun(completed);
     } catch (err) {
-      Alert.alert('Reanalysis Failed', extractApiError(err));
+      feedback.error('Reanalysis Failed', extractApiError(err));
     } finally {
       setPolling(false);
     }
@@ -126,6 +128,18 @@ export function PolygonAnalyticsScreen({ navigation, route }) {
         <ErrorState message="No analysis record found." />
       ) : (
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+          {conditions && (
+            <View style={styles.demoBanner}>
+              <Text style={styles.demoBannerTitle}>Saved crop conditions</Text>
+              <Text style={styles.demoBannerText}>
+                {conditions.month} · {conditions.season} · {conditions.water} water · {conditions.hours} h sun
+              </Text>
+              <Text style={styles.demoBannerText}>
+                Soil: {conditions.soil} · pH: {conditions.ph ?? 'Not entered'}
+              </Text>
+              <Text style={styles.demoBannerText}>Provider readings below are separate from your inputs. See crop details for applied rules.</Text>
+            </View>
+          )}
           {polling || ['queued', 'running'].includes(run.status) ? (
             <View style={styles.progressBanner}>
               <ActivityIndicator size="small" color={colors.primary} />
@@ -282,6 +296,18 @@ export function PolygonAnalyticsScreen({ navigation, route }) {
                 </View>
               </View>
             ))}
+          </Card>
+
+          <Card style={styles.sectionCard}>
+            <Text style={styles.sectionTitle}>Explore another plan</Text>
+            {run.crop_conditions && ['completed','partial'].includes(run.status) ? (
+              <Button title="Try What-If" onPress={() => navigation.push(ROUTES.WHAT_IF, {
+                analysisId: run.id, baseline: run.crop_conditions, demo: run.is_demonstration_data,
+              })} />
+            ) : (
+              <Text style={styles.demoBannerText}>Use Crop Conditions on the map and wait for a completed or partial report.</Text>
+            )}
+            <Button title="Saved scenarios" variant="ghost" onPress={() => navigation.push(ROUTES.SCENARIO_HISTORY)} />
           </Card>
 
           {/* Section D — Preliminary Crop Suitability */}

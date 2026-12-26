@@ -1,5 +1,6 @@
+import {feedback} from '../../utils/feedback';
 import React, { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
@@ -32,11 +33,11 @@ export function SaveFieldScreen({ navigation, route }) {
 
   async function handleSave() {
     if (name.trim().length < 2) {
-      Alert.alert('Field Name Required', 'Enter a recognizable name for this field (e.g. North Wheat Plot).');
+      feedback.warning('Field Name Required', 'Enter a recognizable name for this field (e.g. North Wheat Plot).');
       return;
     }
     if (!geometry) {
-      Alert.alert('Missing Boundary', 'No valid polygon geometry was attached.');
+      feedback.warning('Missing Boundary', 'No valid polygon geometry was attached.');
       return;
     }
     setSaving(true);
@@ -55,9 +56,9 @@ export function SaveFieldScreen({ navigation, route }) {
       });
 
       clear();
-      Alert.alert(
-        'Field Saved to PostgreSQL',
-        `"${saved.name}" (${Number(saved.latest_boundary?.area_acres || 0).toFixed(2)} acres) is now stored in PostGIS.`,
+      feedback.success(
+        'Field saved',
+        `"${saved.name}" (${Number(saved.latest_boundary?.area_acres || 0).toFixed(2)} acres) is ready to view.`,
         [
           {
             text: 'View Field',
@@ -70,7 +71,7 @@ export function SaveFieldScreen({ navigation, route }) {
         ],
       );
     } catch (err) {
-      Alert.alert('Save Failed', extractApiError(err));
+      feedback.error('Save Failed', extractApiError(err));
     } finally {
       setSaving(false);
     }

@@ -44,7 +44,7 @@ export function CropSuitabilityScreen({ navigation, route }) {
         <ScrollView contentContainerStyle={styles.scroll}>
           <Card style={styles.noticeCard}>
             <Text style={styles.noticeText}>
-              Preliminary planning guidance based on FAO EcoCrop & PARC reference thresholds. Results
+              Preliminary planning guidance. Farmer inputs use experimental rules where references exist. Results
               do not guarantee yield or replace laboratory soil testing and agronomic inspection.
             </Text>
           </Card>

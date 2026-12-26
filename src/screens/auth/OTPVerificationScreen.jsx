@@ -1,6 +1,6 @@
+import {feedback} from '../../utils/feedback';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Alert,
   Pressable,
   StyleSheet,
   Text,
@@ -73,7 +73,7 @@ export function OTPVerificationScreen({ navigation, route }) {
     setError(null);
     try {
       await authService.verifyOtp({ identifier, otp_code: code, purpose });
-      Alert.alert(
+      feedback.success(
         'Account Verified',
         'Your AeroGreen account is verified. Please sign in with your credentials.',
         [
@@ -103,7 +103,7 @@ export function OTPVerificationScreen({ navigation, route }) {
     try {
       const res = await authService.resendOtp({ identifier, purpose });
       setCooldown(res.cooldown_seconds || 60);
-      Alert.alert('Code Issued', res.message || 'A new 6-digit code was issued.');
+      feedback.info('Code Issued', res.message || 'A new 6-digit code was issued.');
     } catch (err) {
       setError(extractApiError(err, 'Could not resend code right now.'));
     } finally {

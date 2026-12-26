@@ -10,6 +10,7 @@ export const loginSchema = z.object({
 
 export const signupSchema = z
   .object({
+    account_type: z.enum(['farmer','home_gardener','agri_buyer']).default('farmer'),
     full_name: z.string().trim().min(2, 'Full name must be at least 2 characters.'),
     email: z.string().trim().email('Enter a valid email address.'),
     phone: z

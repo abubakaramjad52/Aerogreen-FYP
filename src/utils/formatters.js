@@ -17,7 +17,7 @@ export function extractApiError(error, fallback = 'Something went wrong. Please 
       .join('. ');
   }
   if (error.message === 'Network Error' || error.code === 'ECONNABORTED') {
-    return 'Cannot reach the AeroGreen backend server. Verify the server is running and network settings are correct.';
+    return 'Could not reach AeroGreen. Check your connection and try again.';
   }
   return error.message || fallback;
 }

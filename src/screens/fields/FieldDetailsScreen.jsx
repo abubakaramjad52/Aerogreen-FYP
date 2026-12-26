@@ -1,5 +1,6 @@
+import {feedback} from '../../utils/feedback';
 import React, { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { InteractiveGisMap } from '../../components/maps/InteractiveGisMap';
@@ -69,14 +70,14 @@ export function FieldDetailsScreen({ navigation, route }) {
         params: { runId: run.id, initialRun: run, geometry: geom },
       });
     } catch (err) {
-      Alert.alert('Analysis Failed', extractApiError(err));
+      feedback.error('Analysis Failed', extractApiError(err));
     } finally {
       setAnalyzing(false);
     }
   }
 
   function handleArchiveOrDelete() {
-    Alert.alert(
+    feedback.confirm(
       'Archive or Delete Field',
       `Choose how to remove "${field?.name}". Archiving preserves history; deleting removes the parcel permanently.`,
       [
@@ -86,9 +87,10 @@ export function FieldDetailsScreen({ navigation, route }) {
           onPress: async () => {
             try {
               await fieldService.deleteField(fieldId, false);
+              feedback.success('Field archived');
               navigation.goBack();
             } catch (err) {
-              Alert.alert('Error', extractApiError(err));
+              feedback.error('Could not update field', extractApiError(err));
             }
           },
         },
@@ -98,9 +100,10 @@ export function FieldDetailsScreen({ navigation, route }) {
           onPress: async () => {
             try {
               await fieldService.deleteField(fieldId, true);
+              feedback.success('Field deleted');
               navigation.goBack();
             } catch (err) {
-              Alert.alert('Error', extractApiError(err));
+              feedback.error('Could not update field', extractApiError(err));
             }
           },
         },

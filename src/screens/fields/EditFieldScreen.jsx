@@ -1,5 +1,6 @@
+import {feedback} from '../../utils/feedback';
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
@@ -23,7 +24,7 @@ export function EditFieldScreen({ navigation, route }) {
 
   async function handleSave() {
     if (name.trim().length < 2) {
-      Alert.alert('Validation Error', 'Field name must be at least 2 characters.');
+      feedback.warning('Check your details', 'Field name must be at least 2 characters.');
       return;
     }
     setSaving(true);
@@ -38,10 +39,10 @@ export function EditFieldScreen({ navigation, route }) {
         land_management_type: management.trim() || null,
         description: description.trim() || null,
       });
-      Alert.alert('Saved', 'Field details updated.');
+      feedback.success('Field details updated');
       navigation.goBack();
     } catch (err) {
-      Alert.alert('Update Failed', extractApiError(err));
+      feedback.error('Update Failed', extractApiError(err));
     } finally {
       setSaving(false);
     }

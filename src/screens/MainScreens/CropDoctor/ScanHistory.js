@@ -1,6 +1,6 @@
+import {feedback} from '../../../utils/feedback';
 import React, { useCallback, useState } from 'react';
 import {
-  Alert,
   FlatList,
   Image,
   Pressable,
@@ -49,9 +49,9 @@ export function ScanHistory({ navigation }) {
   );
 
   function confirmDelete(item) {
-    Alert.alert(
+    feedback.confirm(
       'Delete Scan Report',
-      `Remove "${item.condition_name}" report and its private uploaded image from PostgreSQL?`,
+      `Remove "${item.condition_name}" report and its private uploaded image permanently?`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -60,9 +60,10 @@ export function ScanHistory({ navigation }) {
           onPress: async () => {
             try {
               await cropDoctorService.deleteReport(item.id);
+              feedback.success('Report deleted');
               setReports(prev => prev.filter(r => r.id !== item.id));
             } catch (err) {
-              Alert.alert('Delete Failed', extractApiError(err));
+              feedback.error('Delete Failed', extractApiError(err));
             }
           },
         },

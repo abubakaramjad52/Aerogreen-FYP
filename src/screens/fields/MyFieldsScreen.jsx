@@ -70,6 +70,10 @@ export function MyFieldsScreen({ navigation }) {
       />
 
       <View style={styles.bodyWrap}>
+        <Pressable accessibilityRole="button" onPress={() => navigation.push(ROUTES.SCENARIO_HISTORY)}
+          style={{ paddingVertical: 12, paddingHorizontal: 16 }}>
+          <Text style={{ color: colors.primary, fontWeight: '700' }}>Saved scenarios →</Text>
+        </Pressable>
         <View style={styles.filterBar}>
         <View style={styles.searchWrap}>
           <Search size={16} color={colors.textSecondary} />

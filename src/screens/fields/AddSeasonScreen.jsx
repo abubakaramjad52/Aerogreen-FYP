@@ -1,5 +1,6 @@
+import {feedback} from '../../utils/feedback';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
@@ -47,11 +48,11 @@ export function AddSeasonScreen({ navigation, route }) {
 
   async function handleCreate() {
     if (!selectedParcelId) {
-      Alert.alert('Select a Field', 'Save at least one field on the GIS Map before adding a crop season.');
+      feedback.warning('Select a Field', 'Save at least one field on the GIS Map before adding a crop season.');
       return;
     }
     if (!selectedCrop || !seasonName.trim()) {
-      Alert.alert('Missing Details', 'Select a crop and enter a season name.');
+      feedback.warning('Missing Details', 'Select a crop and enter a season name.');
       return;
     }
     setSaving(true);
@@ -66,11 +67,11 @@ export function AddSeasonScreen({ navigation, route }) {
         notes: notes.trim() || null,
         status: 'active',
       });
-      Alert.alert('Crop Season Saved', 'Active crop season has been recorded in PostgreSQL.');
+      feedback.success('Crop season saved');
       setNotes('');
       await loadInitial();
     } catch (err) {
-      Alert.alert('Could Not Save Season', extractApiError(err));
+      feedback.error('Could Not Save Season', extractApiError(err));
     } finally {
       setSaving(false);
     }
@@ -79,9 +80,10 @@ export function AddSeasonScreen({ navigation, route }) {
   async function handleMarkCompleted(season) {
     try {
       await fieldService.updateSeason(season.id, { status: 'completed' });
+      feedback.success('Crop season completed');
       await loadInitial();
     } catch (err) {
-      Alert.alert('Update Failed', extractApiError(err));
+      feedback.error('Update Failed', extractApiError(err));
     }
   }
 

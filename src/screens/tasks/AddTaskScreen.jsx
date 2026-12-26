@@ -1,5 +1,6 @@
+import {feedback} from '../../utils/feedback';
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
@@ -40,7 +41,7 @@ export function AddTaskScreen({ navigation, route }) {
 
   async function handleSave() {
     if (title.trim().length < 2) {
-      Alert.alert('Title Required', 'Enter a short task title.');
+      feedback.warning('Title Required', 'Enter a short task title.');
       return;
     }
     setSaving(true);
@@ -58,9 +59,10 @@ export function AddTaskScreen({ navigation, route }) {
       } else {
         await taskService.createTask(payload);
       }
+      feedback.success(editingTask ? 'Task updated' : 'Task created');
       navigation.goBack();
     } catch (err) {
-      Alert.alert('Save Failed', extractApiError(err));
+      feedback.error('Save Failed', extractApiError(err));
     } finally {
       setSaving(false);
     }

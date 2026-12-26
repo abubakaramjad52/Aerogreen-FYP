@@ -7,6 +7,7 @@ import { ONBOARDING_SEEN_KEY } from '../screens/auth/OnboardingScreen';
 import SplashScreen from '../screens/auth/SplashScreen';
 import { colors } from '../theme';
 import AuthStack from './AuthStack';
+import FeedbackHost from '../components/common/FeedbackHost';
 import MainStack from './MainStack';
 
 const navTheme = {
@@ -51,16 +52,19 @@ export default function RootNavigation() {
 
   // Single root NavigationContainer switches cleanly between authenticated and public stacks.
   return (
-    <NavigationContainer theme={navTheme}>
-      {isAuthenticated ? (
-        <MainStack />
-      ) : (
-        <AuthStack
-          initialRouteName={
-            hasSeenOnboarding ? ROUTES.LOGIN : ROUTES.ONBOARDING
-          }
-        />
-      )}
-    </NavigationContainer>
+    <>
+      <NavigationContainer theme={navTheme}>
+        {isAuthenticated ? (
+          <MainStack />
+        ) : (
+          <AuthStack
+            initialRouteName={
+              hasSeenOnboarding ? ROUTES.LOGIN : ROUTES.ONBOARDING
+            }
+          />
+        )}
+      </NavigationContainer>
+      <FeedbackHost key={isAuthenticated ? 'signed-in' : 'public'} />
+    </>
   );
 }

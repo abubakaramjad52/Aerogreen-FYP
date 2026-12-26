@@ -1,9 +1,10 @@
 import apiClient from './apiClient';
 
 export const analyticsService = {
-  async startAnalysisRun({ geometry, parcel_id = null, parcel_version_id = null, allow_demo_fallback = true }) {
+  async startAnalysisRun({ geometry, crop_conditions = null, parcel_id = null, parcel_version_id = null, allow_demo_fallback = true }) {
     const { data } = await apiClient.post('/analytics/runs', {
       geometry,
+      crop_conditions,
       parcel_id,
       parcel_version_id,
       allow_demo_fallback,

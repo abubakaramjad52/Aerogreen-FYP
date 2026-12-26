@@ -6,6 +6,8 @@ import EditFieldScreen from '../screens/fields/EditFieldScreen';
 import FieldDetailsScreen from '../screens/fields/FieldDetailsScreen';
 import MyFieldsScreen from '../screens/fields/MyFieldsScreen';
 
+import ScenarioComparisonScreen from '../screens/maps/ScenarioComparisonScreen';
+import ScenarioHistoryScreen from '../screens/maps/ScenarioHistoryScreen';
 const Stack = createNativeStackNavigator();
 
 export function FieldsStack() {
@@ -15,6 +17,8 @@ export function FieldsStack() {
       <Stack.Screen name={ROUTES.FIELD_DETAILS} component={FieldDetailsScreen} />
       <Stack.Screen name={ROUTES.EDIT_FIELD} component={EditFieldScreen} />
       <Stack.Screen name={ROUTES.ADD_SEASON} component={AddSeasonScreen} />
+      <Stack.Screen name={ROUTES.SCENARIO_COMPARISON} component={ScenarioComparisonScreen} />
+      <Stack.Screen name={ROUTES.SCENARIO_HISTORY} component={ScenarioHistoryScreen} />
     </Stack.Navigator>
   );
 }

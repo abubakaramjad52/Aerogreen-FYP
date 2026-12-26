@@ -1,6 +1,6 @@
+import {feedback} from '../../../utils/feedback';
 import React, { useState } from 'react';
 import {
-  Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -71,7 +71,7 @@ export function ImagePreview({ navigation, route }) {
 
   async function handleAnalyze() {
     if (!validation.valid) {
-      Alert.alert('Invalid Image', validation.error);
+      feedback.warning('Invalid Image', validation.error);
       return;
     }
 
@@ -104,7 +104,7 @@ export function ImagePreview({ navigation, route }) {
       });
     } catch (err) {
       setAnalyzing(false);
-      Alert.alert(
+      feedback.error(
         'Analysis Failed',
         extractApiError(err, 'Could not analyze plant image. Check your backend connection and try again.'),
       );

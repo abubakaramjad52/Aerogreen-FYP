@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {feedback as mapFeedback} from '../../utils/feedback';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -32,7 +32,7 @@ import { ROUTES } from '../../constants/routes';
 import { useFields } from '../../hooks/useFields';
 import { useLocation } from '../../hooks/useLocation';
 import { usePolygon } from '../../hooks/usePolygon';
-import { analyticsService } from '../../services/analyticsService';
+// import { analyticsService } from '../../services/analyticsService';
 import { fieldService } from '../../services/fieldService';
 import { mapService } from '../../services/mapService';
 import { colors, radii, shadows, spacing, typography } from '../../theme';
@@ -132,7 +132,7 @@ export function MapScreen({ navigation, route }) {
   function handleFieldPress(fieldId) {
     const field = fields.find(f => f.id === fieldId);
     if (!field) return;
-    Alert.alert(
+    mapFeedback.info(
       field.name,
       `Area: ${Number(field.latest_boundary?.area_acres || 0).toFixed(2)} acres\nCrop: ${
         field.current_crop || 'Not set'
@@ -194,10 +194,10 @@ export function MapScreen({ navigation, route }) {
       const data = await mapService.searchLocation(searchQuery.trim());
       setSearchResults(data.results || []);
       if (!data.results || data.results.length === 0) {
-        Alert.alert('No Matches', data.message || 'No matching location found in Pakistan.');
+        mapFeedback.info('No Matches', data.message || 'No matching location found in Pakistan.');
       }
     } catch (err) {
-      Alert.alert('Search Unavailable', extractApiError(err));
+      mapFeedback.error('Search Unavailable', extractApiError(err));
     } finally {
       setSearching(false);
     }
@@ -220,7 +220,7 @@ export function MapScreen({ navigation, route }) {
       stopDrawing();
       return;
     }
-    Alert.alert(
+    mapFeedback.confirm(
       'Discard Draft Polygon?',
       `You have ${vertices.length} unsaved vertex point(s). Do you want to clear them or keep the draft?`,
       [
@@ -239,45 +239,58 @@ export function MapScreen({ navigation, route }) {
   }
 
   async function handleFinishAndAnalyze() {
-    if (!canFinish || !geoJson) {
-      Alert.alert('Incomplete Polygon', 'Tap at least 3 distinct points on the map to form a field boundary.');
-      return;
-    }
-    setSubmitting(true);
-    try {
-      const validation = await mapService.validatePolygon(geoJson);
-      if (!validation.is_valid) {
-        Alert.alert(
-          'Invalid Polygon Boundary',
-          validation.issues?.join('\n') || validation.message || 'Polygon cannot self-intersect.',
-        );
-        return;
-      }
-
-      const run = await analyticsService.startAnalysisRun({
-        geometry: validation.geojson || geoJson,
-        parcel_id: editingFieldId || null,
-        allow_demo_fallback: true,
-      });
-
-      stopDrawing();
-      navigation.navigate(ROUTES.POLYGON_ANALYTICS, {
-        runId: run.id,
-        initialRun: run,
-        geometry: validation.geojson || geoJson,
-        editingFieldId,
-        editingFieldName,
-      });
-    } catch (err) {
-      Alert.alert('Analysis Error', extractApiError(err, 'Could not validate or analyze polygon.'));
-    } finally {
-      setSubmitting(false);
-    }
+  if (!canFinish || !geoJson) {
+    mapFeedback.warning(
+      'Incomplete Polygon',
+      'Tap at least 3 distinct points on the map to form a field boundary.',
+    );
+    return;
   }
 
+  setSubmitting(true);
+
+  try {
+    const validation =
+      await mapService.validatePolygon(geoJson);
+
+    if (!validation.is_valid) {
+      mapFeedback.warning(
+        'Invalid Polygon Boundary',
+        validation.issues?.join('\n') ||
+          validation.message ||
+          'Polygon cannot self-intersect.',
+      );
+
+      return;
+    }
+
+    stopDrawing();
+
+    navigation.navigate(
+      ROUTES.CROP_CONDITIONS,
+      {
+        geometry: validation.geojson || geoJson,
+        areaSqm: validation.area_sqm,
+        editingFieldId,
+        editingFieldName,
+      },
+    );
+
+  } catch (err) {
+    mapFeedback.error(
+      'Analysis Error',
+      extractApiError(
+        err,
+        'Could not validate polygon.',
+      ),
+    );
+  } finally {
+    setSubmitting(false);
+  }
+}
   async function handleQuickSaveBoundary() {
     if (!canFinish || !geoJson) {
-      Alert.alert('Incomplete Polygon', 'Add at least 3 distinct vertices first.');
+      mapFeedback.warning('Incomplete Polygon', 'Add at least 3 distinct vertices first.');
       return;
     }
     setSubmitting(true);
@@ -288,8 +301,8 @@ export function MapScreen({ navigation, route }) {
           geometry: metrics.geojson,
           change_note: 'Updated boundary from GIS Map',
         });
-        Alert.alert(
-          'New Boundary Version Saved',
+        mapFeedback.success(
+          'Boundary updated',
           `A new boundary version was created for "${editingFieldName}" while preserving historical versions.`,
         );
         clear();
@@ -304,7 +317,7 @@ export function MapScreen({ navigation, route }) {
         metrics,
       });
     } catch (err) {
-      Alert.alert('Validation Error', extractApiError(err));
+      mapFeedback.error('Validation Error', extractApiError(err));
     } finally {
       setSubmitting(false);
     }
@@ -576,7 +589,7 @@ export function MapScreen({ navigation, route }) {
                 ) : (
                   <>
                     <Sparkles size={15} color={colors.white} />
-                    <Text style={styles.primaryActionText}>Finish &amp; Analyze</Text>
+                    <Text style={styles.primaryActionText}>Crop Conditions</Text>
                   </>
                 )}
               </Pressable>

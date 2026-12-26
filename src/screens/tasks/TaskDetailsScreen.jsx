@@ -1,5 +1,6 @@
+import {feedback} from '../../utils/feedback';
 import React, { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { Edit3, Trash2 } from 'lucide-react-native';
@@ -44,13 +45,14 @@ export function TaskDetailsScreen({ navigation, route }) {
     try {
       const updated = await taskService.updateTask(taskId, { status: nextStatus });
       setTask(updated);
+      feedback.success('Task status updated');
     } catch (err) {
-      Alert.alert('Update Failed', extractApiError(err));
+      feedback.error('Update Failed', extractApiError(err));
     }
   }
 
   function confirmDelete() {
-    Alert.alert('Delete Task', 'Are you sure you want to permanently delete this task?', [
+    feedback.confirm('Delete Task', 'Are you sure you want to permanently delete this task?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -58,9 +60,10 @@ export function TaskDetailsScreen({ navigation, route }) {
         onPress: async () => {
           try {
             await taskService.deleteTask(taskId);
+            feedback.success('Task deleted');
             navigation.goBack();
           } catch (err) {
-            Alert.alert('Delete Failed', extractApiError(err));
+            feedback.error('Delete Failed', extractApiError(err));
           }
         },
       },

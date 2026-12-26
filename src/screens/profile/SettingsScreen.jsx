@@ -1,5 +1,6 @@
+import {feedback} from '../../utils/feedback';
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
@@ -32,29 +33,36 @@ export function SettingsScreen({ navigation }) {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [changingPass, setChangingPass] = useState(false);
 
+  const [prefBusy,setPrefBusy] = useState(true);
   const [devApiUrl, setDevApiUrl] = useState('');
 
   useEffect(() => {
     userService
       .getPreferences()
       .then(data => setPrefs(data))
-      .catch(() => {});
+      .catch(() => feedback.error('Settings unavailable', 'Reopen Settings to load your preferences.'))
+      .finally(() => setPrefBusy(false));
     getConfiguredApiBaseUrl().then(setDevApiUrl).catch(() => {});
   }, []);
 
   async function updatePref(patch) {
-    const next = { ...prefs, ...patch };
-    setPrefs(next);
+    if (prefBusy) return;
+    setPrefBusy(true);
     try {
-      await userService.updatePreferences(patch);
+      const updated = await userService.updatePreferences(patch);
+      setPrefs(updated);
+      if (patch.language) await setLanguage(patch.language);
+      feedback.success('Settings saved');
     } catch (err) {
-      Alert.alert('Save Failed', extractApiError(err));
+      feedback.error('Could not update settings', extractApiError(err));
+    } finally {
+      setPrefBusy(false);
     }
   }
 
   async function handleChangePassword() {
     if (!currentPassword || !newPassword || !confirmPassword) {
-      Alert.alert('Missing Fields', 'Fill in current, new, and confirmation passwords.');
+      feedback.warning('Missing Fields', 'Fill in current, new, and confirmation passwords.');
       return;
     }
     setChangingPass(true);
@@ -67,9 +75,9 @@ export function SettingsScreen({ navigation }) {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      Alert.alert('Password Changed', 'Your password was updated and other sessions were signed out.');
+      feedback.info('Password Changed', 'Your password was updated and other sessions were signed out.');
     } catch (err) {
-      Alert.alert('Password Change Failed', extractApiError(err));
+      feedback.error('Password Change Failed', extractApiError(err));
     } finally {
       setChangingPass(false);
     }
@@ -79,13 +87,13 @@ export function SettingsScreen({ navigation }) {
     const updated = await setCustomApiBaseUrl(devApiUrl);
     setApiBaseUrlRuntime(updated);
     setDevApiUrl(updated);
-    Alert.alert('Backend URL Updated', `API requests now target:\n${updated}`);
+    feedback.info('Backend URL Updated', `API requests now target:\n${updated}`);
   }
 
   function handleLogout() {
-    Alert.alert('Log Out', 'Are you sure you want to log out of AeroGreen?', [
+    feedback.confirm('Log out?', 'Are you sure you want to log out of AeroGreen?', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Log Out', style: 'destructive', onPress: () => logout() },
+      { text: 'Log out', onPress: () => logout() },
     ]);
   }
 
@@ -102,8 +110,8 @@ export function SettingsScreen({ navigation }) {
             ].map(l => (
               <Pressable
                 key={l.code}
+                disabled={prefBusy}
                 onPress={() => {
-                  setLanguage(l.code);
                   updatePref({ language: l.code });
                 }}
                 style={[styles.chip, language === l.code && styles.chipActive]}>
@@ -119,6 +127,7 @@ export function SettingsScreen({ navigation }) {
             {AREA_UNITS.map(unit => (
               <Pressable
                 key={unit}
+                disabled={prefBusy}
                 onPress={() => updatePref({ area_unit: unit })}
                 style={[styles.chip, prefs.area_unit === unit && styles.chipActive]}>
                 <Text style={[styles.chipText, prefs.area_unit === unit && styles.chipTextActive]}>
@@ -140,6 +149,7 @@ export function SettingsScreen({ navigation }) {
             <View key={item.key} style={styles.switchRow}>
               <Text style={styles.switchLabel}>{item.label}</Text>
               <Switch
+                disabled={prefBusy}
                 value={Boolean(prefs[item.key])}
                 onValueChange={val => updatePref({ [item.key]: val })}
                 trackColor={{ false: colors.border, true: colors.sage }}

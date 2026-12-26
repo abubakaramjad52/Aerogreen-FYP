@@ -1,5 +1,6 @@
+import {feedback} from '../../../utils/feedback';
 import React, { useState } from 'react';
-import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BookmarkCheck, Camera, CheckCircle2, ShieldAlert } from 'lucide-react-native';
 import { Button } from '../../../components/common/Button';
@@ -41,12 +42,12 @@ export function AnalysisResult({ navigation, route }) {
     try {
       const updated = await cropDoctorService.saveReport(report.id, notes || null);
       setReport(updated);
-      Alert.alert(
+      feedback.success(
         'Report Saved',
-        'This plant health report has been saved permanently in PostgreSQL under Scan History.',
+        'Find it in Scan History.',
       );
     } catch (err) {
-      Alert.alert('Save Failed', extractApiError(err));
+      feedback.error('Save Failed', extractApiError(err));
     } finally {
       setSaving(false);
     }

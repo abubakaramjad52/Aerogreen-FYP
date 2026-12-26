@@ -1,5 +1,6 @@
+import {feedback} from '../../utils/feedback';
 import React from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { AuthPrimaryButton } from '../../components/auth/AuthButtons';
 import { AuthShell } from '../../components/auth/AuthShell';
@@ -33,7 +34,7 @@ export function LanguageSelectionScreen({ navigation }) {
       userService.updatePreferences({ language: code }).catch(() => {});
     }
     if (code === 'ur') {
-      Alert.alert(
+      feedback.info(
         'Urdu Language Selected',
         'Text labels have switched to Urdu. Restart the app if your device requires a reload to mirror right-to-left layout.',
       );

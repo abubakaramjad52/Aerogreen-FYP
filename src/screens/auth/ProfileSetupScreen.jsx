@@ -1,5 +1,6 @@
+import {feedback} from '../../utils/feedback';
 import React, { useState } from 'react';
-import { Alert, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { Building2, Home, MapPin } from 'lucide-react-native';
 import { AuthPrimaryButton } from '../../components/auth/AuthButtons';
 import { AuthInput } from '../../components/auth/AuthInput';
@@ -28,9 +29,10 @@ export function ProfileSetupScreen({ navigation }) {
         village_or_locality: village || null,
       });
       await refreshUser();
+      feedback.success('Profile updated');
       navigation.goBack();
     } catch (err) {
-      Alert.alert('Update Failed', extractApiError(err));
+      feedback.error('Update Failed', extractApiError(err));
     } finally {
       setSaving(false);
     }

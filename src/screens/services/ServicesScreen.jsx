@@ -87,11 +87,11 @@ const SERVICES = [
   },
   {
     id: 'marketplace',
-    title: 'Agricultural Marketplace',
-    desc: 'Verified seed, fertilizer, and produce trading with certified regional suppliers.',
-    status: 'Planned',
+    title: 'Smart Market',
+    desc: 'Sell my crop, edit offers and mark produce as sold.',
+    status: 'Available',
     icon: ShoppingBag,
-    action: null,
+    action: nav => nav.navigate('SmartMarket'),
   },
   {
     id: 'machinery',

@@ -1,4 +1,8 @@
+// Step 3: crop simulations
 export const ROUTES = {
+  WHAT_IF: 'WhatIfSimulator',
+  SCENARIO_COMPARISON: 'ScenarioComparison',
+  SCENARIO_HISTORY: 'ScenarioHistory',
   // Auth Stack
   ONBOARDING: 'Onboarding',
   WELCOME: 'Welcome',
@@ -51,6 +55,7 @@ export const ROUTES = {
 
   // Map Stack
   MAP_SCREEN: 'MapScreen',
+  CROP_CONDITIONS: 'CropConditions',
   POLYGON_ANALYTICS: 'PolygonAnalytics',
   LAND_ANALYSIS: 'LandAnalysis',
   CROP_SUITABILITY: 'CropSuitability',

@@ -1,5 +1,6 @@
+import {feedback} from '../../utils/feedback';
 import React, { useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { KeyRound, Lock, Mail } from 'lucide-react-native';
@@ -37,7 +38,7 @@ export function ResetPasswordScreen({ navigation, route }) {
     setServerError(null);
     try {
       await authService.resetPassword(values);
-      Alert.alert(
+      feedback.success(
         'Password Updated',
         'Your password has been reset and previous sessions were signed out.',
         [

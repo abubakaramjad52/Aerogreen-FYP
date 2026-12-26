@@ -1,5 +1,6 @@
+import {feedback} from '../../../utils/feedback';
 import React, { useCallback, useState } from 'react';
-import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { Trash2 } from 'lucide-react-native';
@@ -39,7 +40,7 @@ export function ReportDetails({ navigation, route }) {
   );
 
   function handleDelete() {
-    Alert.alert(
+    feedback.confirm(
       'Delete Report',
       'Permanently delete this plant health report and its stored scan image?',
       [
@@ -50,9 +51,10 @@ export function ReportDetails({ navigation, route }) {
           onPress: async () => {
             try {
               await cropDoctorService.deleteReport(reportId);
+              feedback.success('Report deleted');
               navigation.goBack();
             } catch (err) {
-              Alert.alert('Delete Failed', extractApiError(err));
+              feedback.error('Delete Failed', extractApiError(err));
             }
           },
         },

@@ -13,20 +13,36 @@ import ProfileScreen from '../screens/profile/ProfileScreen';
 import SettingsScreen from '../screens/profile/SettingsScreen';
 import CropDoctorStack from './CropDoctorStack';
 import HelpStack from './HelpStack';
+import { useAuth } from '../hooks/useAuth';
+import { currentRole } from '../constants/accountTypes';
+import WeatherScreen from '../screens/main/WeatherScreen';
+import MarketScreen from '../screens/market/MarketScreen';
+import SellProduce from '../screens/market/SellProduce';
+import ProduceDetails from '../screens/market/ProduceDetails';
 import MainDrawer from './MainDrawer';
 import MapStack from './MapStack';
 
 const Stack = createNativeStackNavigator();
 
 export function MainStack() {
+  const {user} = useAuth();
+  const role = currentRole(user);
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator key={role} screenOptions={{ headerShown: false }}>
       <Stack.Screen name={ROUTES.MAIN_DRAWER} component={MainDrawer} />
+      {['farmer','home_gardener'].includes(role) && <>
       <Stack.Screen name={ROUTES.CROP_DOCTOR_STACK} component={CropDoctorStack} />
       <Stack.Screen name={ROUTES.KITCHEN_GARDENING} component={KitchenGardeningScreen} />
       <Stack.Screen name={ROUTES.KITCHEN_PLANT_DETAILS} component={KitchenPlantDetailsScreen} />
-      <Stack.Screen name={ROUTES.MANDI_RATES} component={MandiRatesScreen} />
-      <Stack.Screen name={ROUTES.MAP_STACK} component={MapStack} />
+      </>}
+      {role === 'home_gardener' && <Stack.Screen name={ROUTES.WEATHER} component={WeatherScreen} />}
+      {['farmer','agri_buyer'].includes(role) && <Stack.Screen name={ROUTES.MANDI_RATES} component={MandiRatesScreen} />}
+      {role === 'farmer' && <Stack.Screen name={ROUTES.MAP_STACK} component={MapStack} />}
+      {['farmer','agri_buyer','admin'].includes(role) &&
+        <Stack.Screen name="SmartMarket" component={MarketScreen} />}
+      {['farmer','agri_buyer'].includes(role) &&
+        <Stack.Screen name="ProduceDetails" component={ProduceDetails} />}
+      {role==='farmer' && <Stack.Screen name="SellProduce" component={SellProduce} />}
       <Stack.Screen name={ROUTES.NOTIFICATIONS} component={NotificationsScreen} />
       <Stack.Screen name={ROUTES.PROFILE} component={ProfileScreen} />
       <Stack.Screen name={ROUTES.EDIT_PROFILE} component={EditProfileScreen} />

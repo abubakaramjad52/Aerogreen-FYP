@@ -1,4 +1,5 @@
-import { Alert, PermissionsAndroid, Platform } from 'react-native';
+import {feedback} from './feedback';
+import { PermissionsAndroid, Platform } from 'react-native';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { validateSelectedPlantImage } from './imageValidation';
 
@@ -40,14 +41,14 @@ function handlePickerResponse(response) {
         : response.errorCode === 'permission'
         ? 'Permission was denied. Enable Camera or Photos permission in device settings.'
         : response.errorMessage || 'Could not acquire plant image.';
-    Alert.alert('Image Capture Error', msg);
+    feedback.error('Image Capture Error', msg);
     return null;
   }
 
   const asset = response.assets?.[0];
   const check = validateSelectedPlantImage(asset);
   if (!check.valid) {
-    Alert.alert('Invalid Image', check.error);
+    feedback.warning('Invalid Image', check.error);
     return null;
   }
   return asset;
@@ -56,7 +57,7 @@ function handlePickerResponse(response) {
 export async function capturePlantPhotoFromCamera() {
   const allowed = await ensureCameraPermission();
   if (!allowed) {
-    Alert.alert(
+    feedback.warning(
       'Camera Permission Required',
       'Camera access was denied. Grant camera permission in Android Settings or select an image from Gallery.',
     );
