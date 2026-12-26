@@ -15,6 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.gis.land_cover import BUILT_UP_DOMINANT_EXCLUSION_PCT, BUILT_UP_WARNING_THRESHOLD_PCT
+from app.gis.plan_rules import apply_inputs, plan_factors
 from app.models.crops import Crop
 
 # Documented preliminary criteria weights (normalized dynamically across available inputs only).
@@ -45,9 +46,14 @@ def evaluate_crop_suitability(
     db: Session,
     land_cover_summary: dict[str, Any],
     env_summary: dict[str, Any],
+    conditions: dict | None = None,
 ) -> list[dict[str, Any]]:
     crops = db.scalars(select(Crop).options(selectinload(Crop.requirements)).order_by(Crop.name_en)).all()
     values = env_summary.get("summary_values") or {}
+    if conditions:
+        values = apply_inputs(values, conditions)
+    ph_label = "User-provided" if conditions and conditions.get("ph") is not None else "Modelled"
+    soil_label = "User-provided" if conditions and conditions.get("soil", "Unknown") != "Unknown" else "Estimated"
     observations = env_summary.get("observations") or []
 
     sources = sorted(
@@ -122,11 +128,11 @@ def evaluate_crop_suitability(
             weighted_sum += score * w
             weight_total += w
             if band == "optimal":
-                supporting.append(f"Modelled soil pH ({soil_ph}) is within optimal range ({req.ph_opt_min}–{req.ph_opt_max}).")
+                supporting.append(f"{ph_label} soil pH ({soil_ph}) is within optimal range ({req.ph_opt_min}–{req.ph_opt_max}).")
             elif band in ("marginal_low", "marginal_high"):
-                limiting.append(f"Modelled soil pH ({soil_ph}) is marginal compared to optimal ({req.ph_opt_min}–{req.ph_opt_max}).")
+                limiting.append(f"{ph_label} soil pH ({soil_ph}) is marginal compared to optimal ({req.ph_opt_min}–{req.ph_opt_max}).")
             else:
-                limiting.append(f"Modelled soil pH ({soil_ph}) falls outside tolerable bounds ({req.ph_min}–{req.ph_max}).")
+                limiting.append(f"{ph_label} soil pH ({soil_ph}) falls outside tolerable bounds ({req.ph_min}–{req.ph_max}).")
         else:
             missing.append("Soil pH measurement")
 
@@ -137,11 +143,11 @@ def evaluate_crop_suitability(
             w = PRELIMINARY_CRITERIA_WEIGHTS["soil_texture"]
             if texture in (req.suitable_soil_textures or []):
                 weighted_sum += 95.0 * w
-                supporting.append(f"Estimated soil texture ({texture}) matches preferred textures for {crop.name_en}.")
+                supporting.append(f"{soil_label} soil texture ({texture}) matches preferred textures for {crop.name_en}.")
             else:
                 weighted_sum += 45.0 * w
                 limiting.append(
-                    f"Estimated soil texture ({texture}) is less ideal than preferred {', '.join(req.suitable_soil_textures[:3])}."
+                    f"{soil_label} soil texture ({texture}) is less ideal than preferred {', '.join(req.suitable_soil_textures[:3])}."
                 )
             weight_total += w
         else:
@@ -227,6 +233,10 @@ def evaluate_crop_suitability(
             )
             continue
 
+        if conditions:
+            extra_sum, extra_weight = plan_factors(crop.code, req, conditions, supporting, limiting, missing)
+            weighted_sum = weighted_sum * .70 + extra_sum
+            weight_total = weight_total * .70 + extra_weight
         prelim_score = round(weighted_sum / weight_total, 1)
 
         if prelim_score >= 75.0 and not any("outside tolerable" in lf or "exceeds recommended maximum" in lf for lf in limiting):
@@ -250,6 +260,9 @@ def evaluate_crop_suitability(
                 "limiting terrain, soil, or temperature factors."
             )
 
+        if conditions:
+            reasoning = (f"{crop.name_en}: {category} under preliminary planning rules. "
+                         "Only available factors are included. Check local sowing dates and water supply.")
         results.append(
             {
                 "crop_id": crop.id,
@@ -264,8 +277,8 @@ def evaluate_crop_suitability(
                     "Perform a laboratory soil analysis (pH, salinity EC, NPK) and confirm irrigation water "
                     f"supply ({req.water_requirement} requirement) for {req.growing_season}."
                 ),
-                "data_sources": sources + [req.reference_source],
-                "rule_version": req.rule_version,
+                "data_sources": sources + [req.reference_source] + (["Farmer inputs / prototype planning rules"] if conditions else []),
+                "rule_version": "plan-v1" if conditions else req.rule_version,
             }
         )
 

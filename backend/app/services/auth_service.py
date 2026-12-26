@@ -46,7 +46,7 @@ logger = logging.getLogger("aerogreen.auth")
 
 
 def serialize_user(user: User) -> UserResponse:
-    roles = [ur.role.name for ur in (user.user_roles or []) if ur.role] or ["farmer"]
+    roles = [ur.role.name for ur in (user.user_roles or []) if ur.role]
     profile_payload = None
     if user.farmer_profile:
         fp = user.farmer_profile
@@ -168,12 +168,10 @@ def register_user(db: Session, payload: RegisterRequest, ip_address: str | None 
             detail="An account with this mobile phone number already exists.",
         )
 
-    # Ensure default 'farmer' role exists (never allow public registration to claim admin).
-    farmer_role = db.scalar(select(Role).where(Role.name == "farmer"))
-    if farmer_role is None:
-        farmer_role = Role(name="farmer", description="Default registered farmer role")
-        db.add(farmer_role)
-        db.flush()
+    account_role = db.scalar(select(Role).where(Role.name == payload.account_type))
+    if account_role is None:
+        raise HTTPException(status_code=503, detail="Account types need setup. Run the database seed.")
+    farming = payload.account_type == "farmer"
 
     settings = get_settings()
     requires_otp = settings.require_otp_verification
@@ -190,7 +188,7 @@ def register_user(db: Session, payload: RegisterRequest, ip_address: str | None 
     db.add(user)
     db.flush()
 
-    db.add(UserRole(user_id=user.id, role_id=farmer_role.id))
+    db.add(UserRole(user_id=user.id, role_id=account_role.id))
     db.add(
         FarmerProfile(
             user_id=user.id,
@@ -198,9 +196,9 @@ def register_user(db: Session, payload: RegisterRequest, ip_address: str | None 
             district=payload.district.strip(),
             tehsil_or_city=payload.tehsil_or_city.strip() if payload.tehsil_or_city else None,
             village_or_locality=payload.village_or_locality.strip() if payload.village_or_locality else None,
-            farming_experience_years=payload.farming_experience_years,
-            farm_management_type=payload.farm_management_type,
-            primary_crop_interests=payload.primary_crop_interests or [],
+            farming_experience_years=payload.farming_experience_years if farming else None,
+            farm_management_type=payload.farm_management_type if farming else None,
+            primary_crop_interests=(payload.primary_crop_interests or []) if farming else [],
         )
     )
     db.add(UserPreference(user_id=user.id, language=payload.preferred_language, area_unit="acres"))
@@ -228,9 +226,9 @@ def register_user(db: Session, payload: RegisterRequest, ip_address: str | None 
         channel = "disabled"
 
     welcome_msg = (
-        "Your farmer account was created. Verify your OTP code to start mapping fields."
+        "Account created. Verify your OTP to sign in."
         if requires_otp
-        else "Your farmer account is ready. You can now map fields and explore AeroGreen."
+        else "Your AeroGreen account is ready. You can now sign in."
     )
     create_notification(
         db,
@@ -248,7 +246,7 @@ def register_user(db: Session, payload: RegisterRequest, ip_address: str | None 
         entity_type="user",
         entity_id=str(user.id),
         ip_address=ip_address,
-        details={"district": payload.district, "province": payload.province},
+        details={"account_type": payload.account_type, "district": payload.district, "province": payload.province},
     )
     db.commit()
 
@@ -427,7 +425,7 @@ def login_user(db: Session, payload: LoginRequest, ip_address: str | None = None
     user.last_login_at = now
 
     session_id = uuid.uuid4()
-    roles = [ur.role.name for ur in (user.user_roles or []) if ur.role] or ["farmer"]
+    roles = [ur.role.name for ur in (user.user_roles or []) if ur.role]
     access_token, access_exp = create_access_token(user.id, roles, session_id)
     refresh_token, refresh_exp = create_refresh_token(user.id, session_id, remember_me=payload.remember_me)
 
@@ -500,7 +498,7 @@ def refresh_session(db: Session, refresh_token: str, ip_address: str | None = No
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User account unavailable.")
 
     # Rotate refresh token on every refresh call to limit replay windows.
-    roles = [ur.role.name for ur in (user.user_roles or []) if ur.role] or ["farmer"]
+    roles = [ur.role.name for ur in (user.user_roles or []) if ur.role]
     new_access, access_exp = create_access_token(user.id, roles, session_row.id)
     new_refresh, refresh_exp = create_refresh_token(user.id, session_row.id, remember_me=session_row.remember_me)
 

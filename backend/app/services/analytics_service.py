@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.database.connection import SessionLocal
 from app.gis.crop_suitability import PRELIMINARY_CRITERIA_WEIGHTS, evaluate_crop_suitability
+from app.gis.plan_rules import EXTRA
 from app.gis.geometry import PolygonValidationError, compute_polygon_metrics
 from app.gis.land_cover import analyze_land_cover
 from app.gis.soil_analysis import collect_environmental_observations
@@ -37,6 +38,7 @@ def serialize_analysis(run: FieldAnalysis) -> AnalysisRunResponse:
         parcel_version_id=run.parcel_version_id,
         status=run.status,
         stage_status=run.stage_status or {},
+        crop_conditions=run.crop_conditions,
         geometry_metrics=run.geometry_metrics or {},
         constructed_area_detected=run.constructed_area_detected,
         built_up_percentage=run.built_up_percentage,
@@ -89,7 +91,9 @@ def serialize_analysis(run: FieldAnalysis) -> AnalysisRunResponse:
                 data_sources=cs.data_sources or [],
                 rule_version=cs.rule_version,
             )
-            for cs in (run.crop_suitability_results or [])
+            for cs in sorted(run.crop_suitability_results or [], key=lambda row: (
+                {"Suitable": 0, "Moderately Suitable": 1, "Unsuitable": 2}.get(row.suitability_category, 3),
+                -(row.preliminary_score or 0), row.crop_name))
         ],
         created_at=run.created_at,
         completed_at=run.completed_at,
@@ -135,6 +139,7 @@ def create_analysis_job(db: Session, user: User, payload: AnalysisRunCreateReque
             "environmental": "pending",
             "crop_suitability": "pending",
         },
+        crop_conditions=payload.crop_conditions.model_dump() if payload.crop_conditions else None,
         geometry_metrics=metrics,
         data_quality={
             "preliminary_weights": PRELIMINARY_CRITERIA_WEIGHTS,
@@ -206,6 +211,7 @@ async def execute_analysis_job(run_id: uuid.UUID, allow_demo_fallback: bool = Tr
                 db=db,
                 land_cover_summary=lc_result,
                 env_summary=env_result,
+                conditions=run.crop_conditions,
             )
             for cs in suitability_items:
                 db.add(CropSuitabilityResult(analysis_id=run.id, **cs))
@@ -252,7 +258,7 @@ async def execute_analysis_job(run_id: uuid.UUID, allow_demo_fallback: bool = Tr
                 "uncertainty_note": lc_result.get("uncertainty_note"),
                 "missing_inputs": missing_inputs,
                 "is_demonstration_data": is_demo,
-                "preliminary_weights": PRELIMINARY_CRITERIA_WEIGHTS,
+                "preliminary_weights": ({**{k: round(v * .7, 4) for k,v in PRELIMINARY_CRITERIA_WEIGHTS.items()}, **EXTRA} if run.crop_conditions else PRELIMINARY_CRITERIA_WEIGHTS),
                 "disclaimer": (
                     "Preliminary agricultural planning guidance only. Does not substitute for "
                     "laboratory soil testing, verified irrigation assessment, or legal land surveys."

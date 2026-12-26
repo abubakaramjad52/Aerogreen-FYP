@@ -6,6 +6,8 @@ from app.models.auth import Role
 from app.models.crops import Crop, CropRequirement
 
 DEFAULT_ROLES = [
+    ("home_gardener", "Household garden and plant care"),
+    ("agri_buyer", "Agricultural produce buyer"),
     ("farmer", "Default role assigned to registered farmers"),
     ("agronomist", "Agricultural specialist with advisory capabilities"),
     ("admin", "System administrator (never assignable via public signup)"),

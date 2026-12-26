@@ -1,11 +1,22 @@
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 import uuid
 
 from pydantic import BaseModel, Field
 
 
+class CropConditions(BaseModel):
+    model_config = {"extra": "forbid", "strict": True, "allow_inf_nan": False}
+    month: Literal["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
+    season: Literal["Rabi", "Kharif", "Other"]
+    water: Literal["Low", "Medium", "High"]
+    hours: float = Field(ge=0, le=24)
+    soil: Literal["Unknown","Clay","Clay Loam","Loam","Sandy Loam","Sand","Silt Loam"] = "Unknown"
+    ph: float | None = Field(default=None, ge=0, le=14)
+
+
 class AnalysisRunCreateRequest(BaseModel):
+    crop_conditions: CropConditions | None = None
     geometry: dict[str, Any]
     parcel_id: uuid.UUID | None = None
     parcel_version_id: uuid.UUID | None = None
@@ -62,6 +73,7 @@ class AnalysisRunResponse(BaseModel):
     parcel_version_id: uuid.UUID | None
     status: str
     stage_status: dict[str, str]
+    crop_conditions: CropConditions | None = None
     geometry_metrics: dict[str, Any]
     constructed_area_detected: bool
     built_up_percentage: float | None

@@ -1,3 +1,4 @@
+from app.dependencies.permissions import require
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -86,7 +87,7 @@ def _serialize_season(s: CropSeason) -> CropSeasonResponse:
 @router.post("/crop-seasons", response_model=CropSeasonResponse, status_code=status.HTTP_201_CREATED)
 def create_crop_season(
     payload: CropSeasonCreateRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: User = require("farm"),
     db: Session = Depends(get_db),
 ):
     parcel = db.scalar(select(Parcel).where(Parcel.id == payload.parcel_id, Parcel.owner_id == current_user.id))
@@ -133,7 +134,7 @@ def create_crop_season(
 def list_crop_seasons(
     parcel_id: uuid.UUID | None = Query(default=None),
     season_status: str | None = Query(default=None, alias="status"),
-    current_user: User = Depends(get_current_user),
+    current_user: User = require("farm"),
     db: Session = Depends(get_db),
 ):
     stmt = (
@@ -155,7 +156,7 @@ def list_crop_seasons(
 def update_crop_season(
     season_id: uuid.UUID,
     payload: CropSeasonUpdateRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: User = require("farm"),
     db: Session = Depends(get_db),
 ):
     season = db.scalar(

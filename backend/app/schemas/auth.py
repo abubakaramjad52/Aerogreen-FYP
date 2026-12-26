@@ -3,6 +3,7 @@ import uuid
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
+from app.core.roles import PublicRole
 from app.core.security import normalize_phone, validate_password_strength
 
 
@@ -17,6 +18,8 @@ class FarmerProfilePayload(BaseModel):
 
 
 class RegisterRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    account_type: PublicRole = "farmer"
     full_name: str = Field(min_length=2, max_length=120)
     email: EmailStr
     phone: str = Field(min_length=8, max_length=32)

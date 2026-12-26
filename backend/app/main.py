@@ -5,6 +5,8 @@ from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.dependencies.permissions import require
+from app.routers import admin_summary
 from app.core.config import get_settings
 from app.database.connection import SessionLocal, check_database_ready
 from app.database.seed import seed_reference_data
@@ -77,14 +79,20 @@ def ready():
 
 
 prefix = settings.api_v1_prefix
+app.include_router(admin_summary.router, prefix=prefix)
 app.include_router(auth.router, prefix=prefix)
 app.include_router(users.router, prefix=prefix)
-app.include_router(dashboard.router, prefix=prefix)
-app.include_router(fields.router, prefix=prefix)
-app.include_router(gis.router, prefix=prefix)
-app.include_router(analytics.router, prefix=prefix)
-app.include_router(weather.router, prefix=prefix)
+app.include_router(dashboard.router, prefix=prefix, dependencies=[require("farm")])
+app.include_router(fields.router, prefix=prefix, dependencies=[require("farm")])
+app.include_router(gis.router, prefix=prefix, dependencies=[require("farm")])
+from app.routers import scenarios
+app.include_router(scenarios.router, prefix=prefix, dependencies=[require("farm")])
+app.include_router(analytics.router, prefix=prefix, dependencies=[require("farm")])
+app.include_router(weather.router, prefix=prefix, dependencies=[require("weather")])
 app.include_router(crops.router, prefix=prefix)
-app.include_router(crop_doctor.router, prefix=prefix)
-app.include_router(tasks.router, prefix=prefix)
+app.include_router(crop_doctor.router, prefix=prefix, dependencies=[require("doctor")])
+app.include_router(tasks.router, prefix=prefix, dependencies=[require("farm")])
 app.include_router(notifications.router, prefix=prefix)
+
+from app.routers import market
+app.include_router(market.router, prefix=prefix)

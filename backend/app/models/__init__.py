@@ -1,3 +1,4 @@
+from app.models.scenario import Scenario
 from app.models.auth import (
     FarmerProfile,
     OTPChallenge,
@@ -36,6 +37,7 @@ from app.models.operations import (
 )
 
 __all__ = [
+    "Scenario",
     "AuditLog",
     "Crop",
     "CropDoctorReport",
@@ -63,3 +65,4 @@ __all__ = [
     "UserRole",
     "UserSession",
 ]
+from app.models.market import Listing, Bookmark, Report

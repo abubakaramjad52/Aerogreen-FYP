@@ -156,6 +156,7 @@ class FieldAnalysis(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     )
     status: Mapped[str] = mapped_column(String(30), default="queued", nullable=False)
     stage_status: Mapped[dict] = mapped_column(JSONB, default=dict, nullable=False)
+    crop_conditions: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True), nullable=True)
     geometry_metrics: Mapped[dict] = mapped_column(JSONB, default=dict, nullable=False)
     constructed_area_detected: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     built_up_percentage: Mapped[float | None] = mapped_column(Float, nullable=True)
