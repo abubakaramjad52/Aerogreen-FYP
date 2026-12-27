@@ -4,6 +4,7 @@ from fastapi import HTTPException
 
 PublicRole = Literal["farmer", "home_gardener", "agri_buyer"]
 POLICY = {
+    "garden": frozenset({"home_gardener"}),
     "buy": frozenset({"agri_buyer"}),
     "farm": frozenset({"farmer"}),
     "doctor": frozenset({"farmer", "home_gardener"}),

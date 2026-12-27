@@ -1,4 +1,5 @@
-import { GardenerTabs, BuyerTabs } from './RoleTabs';
+import Presence from '../screens/admin/Presence';
+import { GardenerTabs, BuyerTabs, AdminTabs } from './RoleTabs';
 import React from 'react';
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import { useAuth } from '../hooks/useAuth';
@@ -10,12 +11,13 @@ import BottomTabNavigator from './BottomTabNavigator';
 
 const Drawer = createDrawerNavigator();
 
-export function MainDrawer() {
+export function MainDrawer({navigation}) {
   const {user} = useAuth();
   const role = currentRole(user);
   const farmer = role === 'farmer';
-  const tabs = {farmer: BottomTabNavigator, home_gardener: GardenerTabs, agri_buyer: BuyerTabs};
+  const tabs = {admin: AdminTabs, farmer: BottomTabNavigator, home_gardener: GardenerTabs, agri_buyer: BuyerTabs};
   return (
+    <>
     <Drawer.Navigator
       drawerContent={props => farmer ? <CustomDrawerContent {...props} /> : <RoleMenu {...props} />}
       screenOptions={{
@@ -26,6 +28,8 @@ export function MainDrawer() {
       }}>
       <Drawer.Screen name={ROUTES.MAIN_TABS} component={tabs[role] || RoleDashboard} />
     </Drawer.Navigator>
+    <Presence key={user?.id} navigation={navigation}/>
+    </>
   );
 }
 

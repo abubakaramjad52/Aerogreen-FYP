@@ -1,9 +1,14 @@
+import Overview from '../screens/admin/Overview';
+import {Accounts} from '../screens/admin/Accounts';
+import {Ads} from '../screens/admin/Ads';
+import {Notices} from '../screens/admin/Notices';
+import {colors} from '../theme';
 import React from 'react';
 import {View} from 'react-native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
-import {Home, Sprout, ScanLine, CloudSun, User, Search, Bookmark, Store} from 'lucide-react-native';
+import {Home, Sprout, ScanLine, CloudSun, User, Search, Bookmark, Store, Users, Bell} from 'lucide-react-native';
 import {garden, buyer} from '../constants/roleTabs';
-import KitchenGardeningScreen from '../screens/main/KitchenGardeningScreen';
+import {MyGardens} from '../screens/gardens/MyGardens';
 import WeatherScreen from '../screens/main/WeatherScreen';
 import MandiRatesScreen from '../screens/main/MandiRatesScreen';
 import ProfileScreen from '../screens/profile/ProfileScreen';
@@ -14,9 +19,19 @@ import {pine, marine} from '../screens/roles/DashboardUI';
 import {useAuth} from '../hooks/useAuth';
 
 const Tab = createBottomTabNavigator();
+const adminPages = [
+  ['StaffHome','Home',Home,Overview],
+  ['StaffUsers','Users',Users,Accounts],
+  ['StaffMarket','Market',Store,Ads],
+  ['StaffNotices','Notices',Bell,Notices],
+  ['StaffProfile','Profile',User,ProfileScreen],
+];
+export function AdminTabs(){
+  return <Navigation pages={adminPages} theme={{ink:colors.primary,tint:colors.softGreen}}/>;
+}
 const gardenPages = [
   [garden.home, 'Home', Home, GardenerHome],
-  [garden.plants, 'Plants', Sprout, KitchenGardeningScreen],
+  [garden.gardens, 'Gardens', Sprout, MyGardens],
   [garden.doctor, 'Doctor', ScanLine, CropDoctorStack],
   [garden.weather, 'Weather', CloudSun, WeatherScreen],
   [garden.profile, 'Profile', User, ProfileScreen],

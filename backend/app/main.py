@@ -96,3 +96,13 @@ app.include_router(notifications.router, prefix=prefix)
 
 from app.routers import market
 app.include_router(market.router, prefix=prefix)
+
+from app.routers import admin_panel
+app.include_router(admin_panel.router, prefix=prefix)
+app.include_router(admin_panel.presence, prefix=prefix)
+
+from app.routers import gardens
+app.include_router(gardens.router, prefix=prefix)
+
+from app.routers import bed_planner
+app.include_router(bed_planner.router, prefix=prefix)

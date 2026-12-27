@@ -66,3 +66,5 @@ __all__ = [
     "UserSession",
 ]
 from app.models.market import Listing, Bookmark, Report
+from app.models.announcements import Announcement
+from app.models.garden import Garden

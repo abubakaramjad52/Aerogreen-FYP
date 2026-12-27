@@ -1,3 +1,4 @@
+import ForecastInfo from '../../components/common/ForecastInfo';
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,34 +22,42 @@ const PRESET_CITIES = [
 export function WeatherScreen({ navigation, route }) {
   const { forecast, loading, error, loadForecast } = useWeather();
   const { fetchCurrentLocation, loading: gpsLoading } = useLocation();
-  const [selectedCity, setSelectedCity] = useState(
-    route?.params?.locationName || PRESET_CITIES[0].name,
-  );
+  const [selected,select]=useState(null);
+  const [gpsFailed,gpsError]=useState(false);
+  const initialLat=route?.params?.lat;
+  const initialLng=route?.params?.lng;
+  const initialName=route?.params?.locationName;
 
-  const initialLat = route?.params?.lat ?? PRESET_CITIES[0].lat;
-  const initialLng = route?.params?.lng ?? PRESET_CITIES[0].lng;
-  const initialLocationName = route?.params?.locationName || PRESET_CITIES[0].name;
+  useEffect(()=>{
+    const first=initialLat!=null && initialLng!=null
+      ? {lat:initialLat,lng:initialLng,name:initialName||'Selected location'}
+      : PRESET_CITIES[0];
+    select(first);
+    gpsError(false);
+    loadForecast(first.lat,first.lng,first.name,7);
+  },[initialLat,initialLng,initialName,loadForecast]);
 
-  useEffect(() => {
-    loadForecast(initialLat, initialLng, initialLocationName, 7);
-  }, [initialLat, initialLng, initialLocationName, loadForecast]);
+  function choose(city){
+    gpsError(false);
+    select(city);
+    return loadForecast(city.lat, city.lng, city.name, 7);
+  }
 
-  async function handleUseGps() {
-    const pos = await fetchCurrentLocation();
-    if (pos) {
-      setSelectedCity('Current GPS Location');
-      loadForecast(pos.latitude, pos.longitude, 'Current GPS Location', 7);
-    }
+  async function handleUseGps(){
+    gpsError(false);
+    const pos=await fetchCurrentLocation(true);
+    if(!pos){gpsError(true); return;}
+    await choose({name:'Current GPS Location',lat:pos.latitude,lng:pos.longitude,gps:true});
   }
 
   return (
     <SafeAreaView style={styles.safe}>
       <ScreenHeader
-        title="Weather Forecast"
-        subtitle="7-day agricultural outlook"
+        title="Weather"
+        subtitle="7-day forecast"
         onBack={() => navigation.goBack()}
         rightElement={
-          <Pressable onPress={handleUseGps} style={styles.gpsBtn} disabled={gpsLoading}>
+          <Pressable accessibilityRole="button" accessibilityLabel="My GPS" onPress={handleUseGps} style={styles.gpsBtn} disabled={gpsLoading}>
             <MapPin size={15} color={colors.primary} />
             <Text style={styles.gpsText}>{gpsLoading ? 'Locating...' : 'My GPS'}</Text>
           </Pressable>
@@ -58,14 +67,12 @@ export function WeatherScreen({ navigation, route }) {
       <ScrollView contentContainerStyle={styles.scroll}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.cityStrip}>
           {PRESET_CITIES.map(city => {
-            const active = selectedCity === city.name;
+            const active = !gpsFailed && !gpsLoading && selected?.name === city.name;
             return (
               <Pressable
                 key={city.name}
-                onPress={() => {
-                  setSelectedCity(city.name);
-                  loadForecast(city.lat, city.lng, city.name, 7);
-                }}
+                disabled={gpsLoading}
+                onPress={() => choose(city)}
                 style={[styles.cityChip, active && styles.cityChipActive]}>
                 <Text style={[styles.cityText, active && styles.cityTextActive]}>{city.name}</Text>
               </Pressable>
@@ -73,29 +80,28 @@ export function WeatherScreen({ navigation, route }) {
           })}
         </ScrollView>
 
-        {loading ? (
-          <LoadingState message="Fetching live Open-Meteo weather..." />
-        ) : error ? (
-          <ErrorState
-            message={error}
-            onRetry={() => loadForecast(PRESET_CITIES[0].lat, PRESET_CITIES[0].lng, selectedCity, 7)}
-          />
-        ) : !forecast?.available ? (
-          <ErrorState
-            title="Weather Unavailable"
-            message={forecast?.message || 'Unable to connect to Open-Meteo right now.'}
-          />
+        {gpsLoading ? (
+          <LoadingState message="Finding your location…" />
+        ) : gpsFailed ? (
+          <ErrorState title="Location unavailable" message="Allow location access and turn on GPS, or select a city above." onRetry={handleUseGps}/>
+        ) : loading || !selected ? (
+          <LoadingState message="Updating your forecast…" />
+        ) : error || !forecast?.available ? (
+          <ErrorState title="Forecast unavailable" message="Check your connection and try again." onRetry={()=>choose(selected)}/>
         ) : (
           <>
             <Card style={styles.heroCard}>
-              <Text style={styles.locTitle}>{forecast.location_name}</Text>
+              <View style={styles.rowCenter}>
+                <MapPin size={17} color="#DCF3D7"/>
+                <Text style={[styles.locTitle,{flex:1,marginLeft:6}]}>{forecast.location_name}</Text>
+              </View>
               <View style={styles.heroRow}>
                 <Text style={styles.bigTemp}>
                   {forecast.current?.temperature_c != null
                     ? `${Math.round(forecast.current.temperature_c)}°C`
                     : '—'}
                 </Text>
-                <View>
+                <View style={{flex:1,marginLeft:14}}>
                   <Text style={styles.cond}>{forecast.current?.condition}</Text>
                   <View style={styles.metaRow}>
                     <Droplets size={14} color={colors.sage} />
@@ -111,10 +117,10 @@ export function WeatherScreen({ navigation, route }) {
                   </View>
                 </View>
               </View>
-              <Text style={styles.sourceText}>Data source: {forecast.source}</Text>
+              <Text style={styles.sourceText}>{selected.gps?'Your GPS location':'Selected location'}{forecast.current?.observed_at ? ' · '+forecast.current.observed_at.slice(0,16).replace('T',' ')+' local time' : ''}</Text>
             </Card>
 
-            <Text style={styles.sectionTitle}>7-Day Daily Forecast</Text>
+            <Text style={styles.sectionTitle}>Next 7 days</Text>
             {(forecast.daily || []).map(day => (
               <Card key={day.date} style={styles.dayCard}>
                 <View style={styles.dayRow}>
@@ -123,14 +129,14 @@ export function WeatherScreen({ navigation, route }) {
                     <Text style={styles.dayCond}>{day.condition}</Text>
                   </View>
                   <View style={styles.rainCol}>
-                    <CloudRain size={15} color={colors.info} />
+                    <CloudRain size={15} color={colors.secondary} />
                     <Text style={styles.rainText}>
-                      {day.rain_probability_pct ?? 0}% ({day.precipitation_mm ?? 0} mm)
+                      {day.rain_probability_pct ?? '—'}% ({day.precipitation_mm ?? '—'} mm)
                     </Text>
                   </View>
                   <View style={styles.tempCol}>
-                    <Text style={styles.tempMax}>{Math.round(day.temp_max_c ?? 0)}°</Text>
-                    <Text style={styles.tempMin}>{Math.round(day.temp_min_c ?? 0)}°</Text>
+                    <Text style={styles.tempMax}>{day.temp_max_c == null ? '—' : Math.round(day.temp_max_c)+'°'}</Text>
+                    <Text style={styles.tempMin}>{day.temp_min_c == null ? '—' : Math.round(day.temp_min_c)+'°'}</Text>
                   </View>
                 </View>
               </Card>
@@ -139,13 +145,13 @@ export function WeatherScreen({ navigation, route }) {
             <Card style={styles.noteCard}>
               <View style={styles.rowCenter}>
                 <CloudSun size={16} color={colors.primary} />
-                <Text style={styles.noteTitle}>Agricultural Planning Note</Text>
+                <Text style={styles.noteTitle}>Garden tip</Text>
               </View>
               <Text style={styles.noteBody}>
-                Weather data is retrieved live from Open-Meteo (CC-BY-4.0). Always verify local canal
-                irrigation schedules and wind conditions before pesticide spraying.
+                Check local irrigation schedules and wind conditions before planning outdoor work.
               </Text>
             </Card>
+            <ForecastInfo/>
           </>
         )}
       </ScrollView>
@@ -161,7 +167,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.softGreen,
     paddingHorizontal: spacing.md,
-    paddingVertical: 6,
+    minHeight: 44,
     borderRadius: radii.round,
   },
   gpsText: { ...typography.captionBold, color: colors.primary, marginLeft: 4 },
@@ -179,12 +185,12 @@ const styles = StyleSheet.create({
   cityText: { ...typography.caption, color: colors.textPrimary },
   cityTextActive: { color: colors.white, fontWeight: '600' },
   heroCard: { backgroundColor: colors.primary, marginBottom: spacing.lg },
-  locTitle: { ...typography.subtitle, color: colors.sage, marginBottom: spacing.xs },
+  locTitle: { ...typography.subtitle, color: colors.white },
   heroRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   bigTemp: { fontSize: 44, fontWeight: '700', color: colors.white },
   cond: { ...typography.subtitle, color: colors.white, marginBottom: 4 },
   metaRow: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
-  heroMeta: { ...typography.caption, color: colors.sage, marginLeft: 6 },
+  heroMeta: { ...typography.caption, color: '#DAECDD', marginLeft: 6 },
   sourceText: { ...typography.micro, color: 'rgba(255,255,255,0.7)', marginTop: spacing.md },
   sectionTitle: { ...typography.h3, color: colors.textPrimary, marginBottom: spacing.md },
   dayCard: { marginBottom: spacing.sm, padding: spacing.md },
@@ -193,7 +199,7 @@ const styles = StyleSheet.create({
   dayDate: { ...typography.subtitle, color: colors.textPrimary },
   dayCond: { ...typography.caption, color: colors.textSecondary },
   rainCol: { flexDirection: 'row', alignItems: 'center', marginRight: spacing.md },
-  rainText: { ...typography.caption, color: colors.info, marginLeft: 4 },
+  rainText: { ...typography.caption, color: colors.secondary, marginLeft: 4 },
   tempCol: { alignItems: 'flex-end', minWidth: 42 },
   tempMax: { ...typography.subtitle, color: colors.textPrimary },
   tempMin: { ...typography.caption, color: colors.textSecondary },

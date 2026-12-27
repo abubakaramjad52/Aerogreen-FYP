@@ -9,11 +9,17 @@ import {Hero, Page, Section, Shortcut, Tap, pine, s} from './DashboardUI';
 
 export default function GardenerHome({navigation}) {
   const plant=KITCHEN_PLANTS[(new Date().getDate()-1)%KITCHEN_PLANTS.length];
-  const guides=()=>navigation.navigate(garden.plants);
+  const guides=()=>navigation.navigate(ROUTES.KITCHEN_GARDENING);
   return (
     <Page navigation={navigation} theme={pine} label="HOME GARDENER">
       <Hero image={AppImages.banners.kitchenGardening} theme={pine}
-        tag={KITCHEN_PLANTS.length+' PLANT GUIDES'} title={'Your kitchen\ngarden'} action="Browse plants" onPress={guides}/>
+        tag="GARDEN MANAGEMENT" title={'Your kitchen\ngarden'} action="My Gardens" onPress={()=>navigation.navigate(garden.gardens)}/>
+      <Tap style={[s.card,s.row]} onPress={guides}>
+        <Leaf size={22} color={pine.ink}/>
+        <Text style={[s.title,s.fill]}>Browse plant guides</Text>
+        <Text style={s.detail}>{KITCHEN_PLANTS.length} guides</Text>
+        <ChevronRight size={18} color={pine.ink}/>
+      </Tap>
       <View style={[s.row,{alignItems:'stretch'}]}>
         <Shortcut theme={pine} icon={ScanLine} title="Crop Doctor" detail="Leaf scan demo"
           onPress={()=>navigation.navigate(garden.doctor)}/>

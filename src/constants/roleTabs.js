@@ -1,6 +1,6 @@
 // Keep child tab names distinct from MainStack routes.
 export const garden = {
-  home: 'GardenHome', plants: 'GardenPlants', doctor: 'GardenDoctor',
+  home: 'GardenHome', gardens: 'MyGardens', doctor: 'GardenDoctor',
   weather: 'GardenWeather', profile: 'GardenProfile',
 };
 export const buyer = {
@@ -9,8 +9,10 @@ export const buyer = {
 };
 
 export const roleMenus = {
+  admin: [['StaffHome','Dashboard'],['StaffUsers','Manage users'],['StaffMarket','Marketplace'],
+    ['StaffNotices','Announcements'],['StaffProfile','My profile']],
   home_gardener: [
-    [garden.home, 'Home'], [garden.plants, 'Plant guides'], [garden.doctor, 'Crop Doctor'],
+    [garden.home, 'Home'], [garden.gardens, 'My Gardens'], [garden.doctor, 'Crop Doctor'],
     [garden.weather, 'Weather'], [garden.profile, 'My profile'],
   ],
   agri_buyer: [

@@ -33,7 +33,7 @@ export function useLocation() {
     }
   }
 
-  async function fetchCurrentLocation() {
+  async function fetchCurrentLocation(fresh = false) {
     setLoading(true);
     setError(null);
     const allowed = await requestLocationPermission();
@@ -65,7 +65,7 @@ export function useLocation() {
           );
           resolve(null);
         },
-        { enableHighAccuracy: true, timeout: 12000, maximumAge: 10000 },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: fresh === true ? 0 : 10000 },
       );
     });
   }

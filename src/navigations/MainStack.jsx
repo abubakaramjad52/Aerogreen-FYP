@@ -19,6 +19,13 @@ import WeatherScreen from '../screens/main/WeatherScreen';
 import MarketScreen from '../screens/market/MarketScreen';
 import SellProduce from '../screens/market/SellProduce';
 import ProduceDetails from '../screens/market/ProduceDetails';
+import {AccountForm} from '../screens/admin/Accounts';
+import {Ad} from '../screens/admin/Ads';
+import {WriteNotice} from '../screens/admin/Notices';
+import LayoutPlanner from '../screens/gardens/LayoutPlanner';
+import PlantMatches from '../screens/gardens/PlantMatches';
+import GardenForm from '../screens/gardens/GardenForm';
+import {GardenDetails} from '../screens/gardens/MyGardens';
 import MainDrawer from './MainDrawer';
 import MapStack from './MapStack';
 
@@ -35,6 +42,12 @@ export function MainStack() {
       <Stack.Screen name={ROUTES.KITCHEN_GARDENING} component={KitchenGardeningScreen} />
       <Stack.Screen name={ROUTES.KITCHEN_PLANT_DETAILS} component={KitchenPlantDetailsScreen} />
       </>}
+      {role === 'home_gardener' && <>
+        <Stack.Screen name="PlantMatches" component={PlantMatches} />
+        <Stack.Screen name="LayoutPlanner" component={LayoutPlanner} />
+        <Stack.Screen name="GardenForm" component={GardenForm} />
+        <Stack.Screen name="GardenDetails" component={GardenDetails} />
+      </>}
       {role === 'home_gardener' && <Stack.Screen name={ROUTES.WEATHER} component={WeatherScreen} />}
       {['farmer','agri_buyer'].includes(role) && <Stack.Screen name={ROUTES.MANDI_RATES} component={MandiRatesScreen} />}
       {role === 'farmer' && <Stack.Screen name={ROUTES.MAP_STACK} component={MapStack} />}
@@ -43,6 +56,11 @@ export function MainStack() {
       {['farmer','agri_buyer'].includes(role) &&
         <Stack.Screen name="ProduceDetails" component={ProduceDetails} />}
       {role==='farmer' && <Stack.Screen name="SellProduce" component={SellProduce} />}
+      {role==='admin' && <>
+        <Stack.Screen name="StaffAccountForm" component={AccountForm}/>
+        <Stack.Screen name="StaffAd" component={Ad}/>
+        <Stack.Screen name="WriteNotice" component={WriteNotice}/>
+      </>}
       <Stack.Screen name={ROUTES.NOTIFICATIONS} component={NotificationsScreen} />
       <Stack.Screen name={ROUTES.PROFILE} component={ProfileScreen} />
       <Stack.Screen name={ROUTES.EDIT_PROFILE} component={EditProfileScreen} />

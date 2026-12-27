@@ -1,3 +1,5 @@
+from starlette.concurrency import run_in_threadpool
+from app.services.garden_city import nearest
 from fastapi import APIRouter, Depends, Query
 
 from app.dependencies.auth import get_current_user
@@ -25,4 +27,12 @@ async def get_weather_forecast(
     location_name: str | None = Query(default=None),
     current_user: User = Depends(get_current_user),
 ):
+    if location_name == "Current GPS Location":
+        try:
+            place = await run_in_threadpool(nearest, lat, lng)
+        except (OSError, ValueError, IndexError):
+            place = None
+        location_name = (
+            f"Near {place['city']}, {place['country']}" if place else "Current GPS location"
+        )
     return await fetch_weather_forecast(lat, lng, days=days, location_name=location_name)
