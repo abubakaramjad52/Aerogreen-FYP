@@ -22,6 +22,8 @@ import ProduceDetails from '../screens/market/ProduceDetails';
 import {AccountForm} from '../screens/admin/Accounts';
 import {Ad} from '../screens/admin/Ads';
 import {WriteNotice} from '../screens/admin/Notices';
+import GrowthScreen from '../screens/gardens/GrowthScreen';
+import WateringScreen from '../screens/gardens/WateringScreen';
 import LayoutPlanner from '../screens/gardens/LayoutPlanner';
 import PlantMatches from '../screens/gardens/PlantMatches';
 import GardenForm from '../screens/gardens/GardenForm';
@@ -45,6 +47,8 @@ export function MainStack() {
       {role === 'home_gardener' && <>
         <Stack.Screen name="PlantMatches" component={PlantMatches} />
         <Stack.Screen name="LayoutPlanner" component={LayoutPlanner} />
+        <Stack.Screen name="Growth" component={GrowthScreen} />
+        <Stack.Screen name="Watering" component={WateringScreen} />
         <Stack.Screen name="GardenForm" component={GardenForm} />
         <Stack.Screen name="GardenDetails" component={GardenDetails} />
       </>}

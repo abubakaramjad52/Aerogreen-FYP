@@ -37,6 +37,15 @@ def assess(g, week, rules):
         results.append(
             dict(
                 r,
+                priority=int(
+                    g.get("experience") == "beginner"
+                    and r.get("code") in ("radish", "lettuce", "bean")
+                )
+                + int(
+                    g.get("preference") == "fruits"
+                    and r.get("code")
+                    in ("tomato", "cucumber", "pepper", "eggplant", "squash")
+                ),
                 days=days,
                 spacing_cm=str(spacing),
                 status=status,
@@ -48,6 +57,7 @@ def assess(g, week, rules):
         key=lambda r: (
             ["match", "check", "wait"].index(r["status"]),
             -r["days"],
+            -r["priority"],
             r["name"],
         ),
     )

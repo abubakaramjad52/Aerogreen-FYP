@@ -1,3 +1,4 @@
+import { activeOwner, suggest } from '../../services/planCache';
 import ForecastInfo from '../../components/common/ForecastInfo';
 import React, { useCallback, useState, useRef, useEffect } from 'react';
 import { Text, View, ActivityIndicator, Linking } from 'react-native';
@@ -61,8 +62,71 @@ function Plant({ item: r, bed }) {
               Sunlight and bed width meet the guide. All seven highs are in range.
             </Text>
           )}
+          <Text style={s.label}>
+            {r.season === 'warm'
+              ? 'Plant after frost when soil warms.'
+              : 'Plan for a cool growing period before sustained heat.'}
+          </Text>
+          <Text style={s.body}>
+            Minimum soil temperature for seed germination ·{' '}
+            {celsius(
+              {
+                radish: 40,
+                turnip: 40,
+                beet: 40,
+                carrot: 40,
+                lettuce: 35,
+                spinach: 40,
+                bean: 55,
+                tomato: 50,
+                cucumber: 60,
+                squash: 60,
+                eggplant: 60,
+                pepper: 60,
+              }[r.code],
+            )}
+            °C. Check the soil before sowing.
+          </Text>
           <Text style={s.label}>{r.note}</Text>
           <Text style={s.body}>Rule reviewed {r.reviewed_on}</Text>
+        </>
+      )}
+    </View>
+  );
+}
+function CalendarGuide() {
+  const [open, set] = useState(false);
+  return (
+    <View style={s.card}>
+      <Tap style={s.row} onPress={() => set(!open)} accessibilityState={{ expanded: open }}>
+        <Text style={[s.label, { flex: 1 }]}>Seasonal sowing guide</Text>
+        {open ? <ChevronUp color={c.primary} /> : <ChevronDown color={c.primary} />}
+      </Tap>
+      {open && (
+        <>
+          <Text style={s.body}>
+            Cool season · lettuce, spinach, radish, beet, carrot and turnip. Allow time to mature
+            before strong heat.
+          </Text>
+          <Text style={s.body}>
+            Warm season · bean, cucumber, squash, pepper, eggplant and tomato. Wait for warm soil
+            after frost. Check the packet for your variety.
+          </Text>
+          <Text style={s.label}>Irrigated Punjab, Pakistan · example varieties</Text>
+          {[
+            'Feb–Mar or Jul · Kheera Local cucumber',
+            'Jul–Aug · 40 Days radish',
+            'Sep–Oct · T-29 carrot',
+            'Oct · Golden turnip',
+          ].map((line) => (
+            <Text key={line} style={s.body}>
+              {line}
+            </Text>
+          ))}
+          <Text style={s.body}>
+            These dates apply only to the listed varieties and region. Source · Punjab Agriculture
+            Department, AARI.
+          </Text>
         </>
       )}
     </View>
@@ -115,6 +179,7 @@ function Results({ data, place, row, reset }) {
         {row.sunlight}h direct sun · {water[row.water]} water · {niceArea(row)} ·{' '}
         {methods[row.method]}
       </Text>
+      <CalendarGuide />
       <Text style={s.title}>Vegetables for this week</Text>
       <Text style={s.body}>
         Tap a plant for details. This compares seven forecast highs with broad growing ranges. Check
@@ -139,6 +204,16 @@ function Results({ data, place, row, reset }) {
           </Tap>
         ))}
       </View>
+      {row.preference === 'herbs' && (
+        <Text style={s.body}>
+          Herbs are outside this vegetable guide. Browse plant guides for other options.
+        </Text>
+      )}
+      {row.experience === 'beginner' && (
+        <Text style={s.body}>
+          Start with one small bed. Quick or easy crops appear first among similar matches.
+        </Text>
+      )}
       {!picks.length && (
         <Text style={s.body}>No plants in this category. Choose All to review the reasons.</Text>
       )}
@@ -149,14 +224,11 @@ function Results({ data, place, row, reset }) {
         <Text style={s.label}>How we check</Text>
         <Text style={s.body}>
           Under 5 days in band or a freeze triggers a wait. Partial weeks, low water and unverified
-          container sizes need a check. Bed checks use the shorter side. A match does not
-          predict yield.
+          container sizes need a check. Bed checks use the shorter side. A match does not predict
+          yield.
         </Text>
-        <Text style={s.body}>
-          Updated{' '}
-          {new Date(w.fetched_at).toLocaleString()} (device time).
-        </Text>
-        <ForecastInfo/>
+        <Text style={s.body}>Updated {new Date(w.fetched_at).toLocaleString()} (device time).</Text>
+        <ForecastInfo />
         {[
           [
             'Temperature & spacing ↗',
@@ -213,26 +285,24 @@ function Picker({ row, navigation, reload, scroll }) {
   }
   function choose(city) {
     const coords = city ? { lat: city.lat, lon: city.lon } : null;
-    run(
-      async () => {
-        const [data,near] = await Promise.all([
-          api.matches(row.id,row.version,coords),
-          city ? null : api.nearby(Number(row.latitude),Number(row.longitude)).catch(()=>null)
-        ]);
-        return {data,place:city ? city.label+' (city estimate)' : near?.city ? 'Near '+near.city+', '+near.country : 'Garden GPS'};
-      }, show,
-    );
+    run(async () => {
+      const owner = activeOwner();
+      const [data, near] = await Promise.all([
+        api.matches(row.id, row.version, coords),
+        city ? null : api.nearby(Number(row.latitude), Number(row.longitude)).catch(() => null),
+      ]);
+      suggest(owner, row, data).catch(() => {});
+      return {
+        data,
+        place: city
+          ? city.label + ' (city estimate)'
+          : near?.city
+            ? 'Near ' + near.city + ', ' + near.country
+            : 'Garden GPS',
+      };
+    }, show);
   }
-  if (row.space_type === 'indoor')
-    return (
-      <View style={s.card}>
-        <Text style={s.title}>Indoor conditions needed</Text>
-        <Text style={s.body}>
-          Outdoor forecasts do not describe room temperatures or grow lights. Choose an outdoor
-          garden for this check.
-        </Text>
-      </View>
-    );
+  if (row.space_type === 'indoor') return <Room row={row} />;
   if (report) return <Results {...report} row={row} reset={() => show(null)} />;
   return (
     <>
@@ -243,7 +313,7 @@ function Picker({ row, navigation, reload, scroll }) {
           {row.location} · {niceArea(row)} · {row.sunlight}h sun
         </Text>
         <Text style={pale}>
-          Check eight vegetables against your garden and the next seven days of local weather.
+          Check twelve vegetables against your garden and the next seven days of local weather.
         </Text>
       </View>
       <View style={s.card}>
@@ -252,8 +322,8 @@ function Picker({ row, navigation, reload, scroll }) {
           <Text style={s.title}>Confirm the location</Text>
         </View>
         <Text style={s.body}>
-          City search shares the name. Checking the forecast shares rounded
-          coordinates. City estimates do not change your saved garden.
+          City search shares the name. Checking the forecast shares rounded coordinates. City
+          estimates do not change your saved garden.
         </Text>
         {row.latitude != null && (
           <Btn
@@ -316,7 +386,89 @@ export default function PlantMatches({ route, navigation }) {
   return (
     <Frame scrollRef={scroll} title="Plant matches" onBack={() => navigation.goBack()}>
       <Status feed={feed} />
-      {feed.data && <Picker scroll={scroll} row={feed.data} navigation={navigation} reload={feed.reload} />}
+      {feed.data && (
+        <Picker scroll={scroll} row={feed.data} navigation={navigation} reload={feed.reload} />
+      )}
     </Frame>
+  );
+}
+
+function Room({ row }) {
+  const [temp, T] = useState(''),
+    [sun, S] = useState(String(row.sunlight)),
+    [items, show] = useState([]),
+    [msg, status] = useState(''),
+    [busy, lock] = useState(false);
+  async function check() {
+    if (
+      !/^-?\d+(\.\d+)?$/.test(temp.trim()) ||
+      !/^[0-9]+(\.\d+)?$/.test(sun.trim()) ||
+      +temp < -10 ||
+      +temp > 60 ||
+      +sun > 24
+    )
+      return status('Enter daytime °C and 0–24 hours of direct sun.');
+    lock(true);
+    status('');
+    const owner = activeOwner();
+    try {
+      const data = await api.indoor(row, { temperature: +temp, sun: +sun });
+      show(data.items);
+      suggest(owner, row, data).catch(() => {});
+    } catch (e) {
+      status(problem(e));
+    } finally {
+      lock(false);
+    }
+  }
+  return (
+    <>
+      <View style={s.card}>
+        <Text style={s.title}>Indoor conditions</Text>
+        <Text style={s.body}>
+          Check six cool-season vegetables. Measure near the plants. For grow lights, check the
+          variety’s light needs separately.
+        </Text>
+        <Field
+          label="Daytime room temperature (°C)"
+          editable={!busy}
+          value={temp}
+          keyboardType="decimal-pad"
+          onChangeText={(v) => {
+            show([]);
+            T(v);
+          }}
+        />
+        <Field
+          label="Direct sun (hours)"
+          editable={!busy}
+          value={sun}
+          keyboardType="decimal-pad"
+          onChangeText={(v) => {
+            show([]);
+            S(v);
+          }}
+        />
+        <Btn label={busy ? 'Checking…' : 'Find indoor options'} disabled={busy} onPress={check} />
+        {!!msg && <Text style={s.body}>{msg}</Text>}
+        <Text style={s.body}>
+          Check pot depth, drainage and airflow.{' '}
+          {row.water === 'low' ? 'Confirm reliable water first.' : ''}
+        </Text>
+      </View>
+      {items.map((x) => (
+        <View key={x.code} style={s.card}>
+          <Text style={s.title}>{x.name}</Text>
+          <Text style={s.label}>
+            {x.issues.length
+              ? x.issues.join(' ')
+              : 'Possible fit · verify light and container size'}
+          </Text>
+          <Text style={s.body}>
+            {x.sun}h+ sun · {x.note}
+          </Text>
+        </View>
+      ))}
+    </>
   );
 }

@@ -28,7 +28,7 @@ def cached(key, seconds, load):
             if entry and entry[0] > monotonic():
                 val = entry[1]
                 if (
-                    key[0] != "weather"
+                    key[0] not in ("weather", "watering")
                     or val["dates"][0] == today(val["zone"]).isoformat()
                 ):
                     _cache.move_to_end(key)

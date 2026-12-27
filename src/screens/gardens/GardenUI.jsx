@@ -106,16 +106,17 @@ export function Btn({ label, onPress, light, danger, disabled, style }) {
     </Tap>
   );
 }
-export function Field({ label, ...props }) {
+export function Field({ label, errorText, fieldRef, ...props }) {
   return (
-    <View style={{ gap: 6, flexGrow: 1, flexShrink: 1 }}>
+    <View ref={fieldRef} collapsable={fieldRef?false:undefined} style={{ gap: 6, flexGrow: 1, flexShrink: 1 }}>
       <Text style={s.label}>{label}</Text>
       <TextInput
-        style={[s.input, props.multiline && { minHeight: 90, textAlignVertical: 'top' }]}
-        accessibilityLabel={label}
+        style={[s.input, errorText && {borderColor:"#AF3529",borderWidth:1.5,backgroundColor:"#FFF6F3"}, props.multiline && { minHeight: 90, textAlignVertical: 'top' }]}
+        accessibilityLabel={errorText?label+". "+errorText:label}
         placeholderTextColor="#687B70"
         {...props}
       />
+      {!!errorText && <Text accessibilityLiveRegion="polite" style={{color:"#982D21",fontSize:14,lineHeight:19}}>{errorText}</Text>}
     </View>
   );
 }
@@ -143,7 +144,7 @@ export function Choice({ label, values, value, onChange }) {
     </View>
   );
 }
-export function Frame({ title, onBack, action, menu = false, children, scrollRef, step, disabled = false }) {
+export function Frame({ header, title, onBack, action, menu = false, children, scrollRef, step, disabled = false }) {
   const Icon = menu ? Menu : ArrowLeft;
   return (
     <SafeAreaView
@@ -151,6 +152,7 @@ export function Frame({ title, onBack, action, menu = false, children, scrollRef
       style={{ flex: 1, backgroundColor: c.background }}
     >
       <View style={[s.row, { paddingHorizontal: 16, paddingVertical: 12 }]}>
+        {header || <>
         <Tap
           style={s.icon}
           disabled={disabled}
@@ -164,6 +166,7 @@ export function Frame({ title, onBack, action, menu = false, children, scrollRef
           <Text style={s.heading}>{title}</Text>
         </View>
         {action || <Leaf color={c.secondary} size={25} />}
+        </>}
       </View>
       <KeyboardAvoidingView
         style={{ flex: 1 }}

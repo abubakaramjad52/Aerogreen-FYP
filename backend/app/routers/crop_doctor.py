@@ -50,33 +50,6 @@ def _load_demo_catalog() -> dict:
         return json.load(fh)
 
 
-def _resolve_demo_scenario(demo_scenario: str | None, filename: str | None) -> str:
-    """
-    Determine which deterministic demonstration scenario applies.
-    - Explicit development-mode scenario selector (A-E) takes precedence in non-production.
-    - Otherwise matches known predefined FYP reference sample filenames.
-    - For arbitrary user-uploaded images, ALWAYS defaults to 'unknown_condition' (never random).
-    """
-    settings = get_settings()
-    if demo_scenario and not settings.is_production:
-        cleaned = demo_scenario.strip().lower()
-        if cleaned in DEMO_SCENARIO_KEYS:
-            return cleaned
-
-    if filename:
-        lower_name = filename.lower()
-        if "nitrogen_deficiency" in lower_name or "demo_nitrogen" in lower_name:
-            return "nitrogen_deficiency"
-        if "magnesium_deficiency" in lower_name or "demo_magnesium" in lower_name:
-            return "magnesium_deficiency"
-        if "early_blight" in lower_name or "demo_early_blight" in lower_name:
-            return "early_blight"
-        if "healthy_leaf" in lower_name or "demo_healthy" in lower_name:
-            return "healthy_plant"
-
-    return "unknown_condition"
-
-
 def _serialize_report(report: CropDoctorReport) -> CropDoctorReportResponse:
     scan = report.scan
     return CropDoctorReportResponse(
@@ -128,24 +101,30 @@ async def analyze_plant_image(
         )
 
     image_meta = await validate_and_store_plant_image(image)
-    catalog = _load_demo_catalog()
-    scenarios = catalog["scenarios"]
-    disclaimer = catalog["disclaimer"]
-
-    resolved_key = _resolve_demo_scenario(demo_scenario, image_meta.get("original_filename"))
-
-    # Route through logically separated disease vs nutrient-deficiency analytical pipelines.
-    diagnosis = detect_nutrient_deficiency_demo(scenarios, resolved_key, image_meta)
-    if diagnosis is None:
-        diagnosis = detect_plant_disease_demo(scenarios, resolved_key, image_meta)
-    if diagnosis is None:
-        base_entry = scenarios.get(resolved_key) or scenarios["unknown_condition"]
-        diagnosis = dict(base_entry)
-        diagnosis["analysis_method"] = (
-            "Demonstration Image Pipeline (Pillow Validation & 224x224 RGB Preprocessing — "
-            "No Trained ML Classification Model Active)"
-        )
-        diagnosis["model_version"] = "demo-engine-v1.0"
+    from app.services import leaf_pilot
+    from starlette.concurrency import run_in_threadpool
+    explicit=(demo_scenario or "").strip().lower()
+    demo=not get_settings().is_production and explicit in DEMO_SCENARIO_KEYS
+    mode="demonstration" if demo else "ml_model"
+    resolved_key=explicit if demo else None
+    try:
+        if demo:
+            catalog=_load_demo_catalog()
+            diagnosis=dict(catalog["scenarios"][resolved_key])
+            diagnosis["analysis_method"]="Reference example only"
+            diagnosis["model_version"]="demo-engine-v1.0"
+            disclaimer=catalog["disclaimer"]
+        else:
+            if not leaf_pilot.MODEL.is_file():
+                raise HTTPException(503,"Test model missing. Install leaf-pilot.json first.")
+            diagnosis=await run_in_threadpool(leaf_pilot.predict,image_meta["storage_path"],(plant_type or "").strip(),(affected_part or "").strip())
+            disclaimer="Experimental model. Only three classes for tomato or potato leaves. A score is not a diagnosis. Confirm with a local specialist."
+    except HTTPException:
+        delete_private_image(image_meta["storage_key"])
+        raise
+    except Exception as exc:
+        delete_private_image(image_meta["storage_key"])
+        raise HTTPException(503,"Could not read the test model or image. No report saved.") from exc
 
     clean_part = affected_part.strip() if affected_part and affected_part.strip() else None
     clean_plant = plant_type.strip() if plant_type and plant_type.strip() else None
@@ -162,7 +141,7 @@ async def analyze_plant_image(
         plant_type=clean_plant,
         affected_part=clean_part,
         symptom_description=clean_symptoms,
-        analysis_mode="demonstration",
+        analysis_mode=mode,
         demo_scenario=resolved_key,
         status="completed",
     )
@@ -179,13 +158,13 @@ async def analyze_plant_image(
         condition_category=diagnosis["condition_category"],
         alternative_conditions=diagnosis.get("alternative_conditions", []),
         confidence_score=diagnosis.get("illustrative_score"),
-        is_illustrative_score=True,
+        is_illustrative_score=demo,
         severity=diagnosis.get("severity"),
-        visible_symptoms=diagnosis.get("visible_symptoms", []),
-        possible_causes=diagnosis.get("possible_causes", []),
+        visible_symptoms=diagnosis.get("visible_symptoms", ["Individual symptoms were not verified."]),
+        possible_causes=diagnosis.get("possible_causes", ["A photo alone cannot establish the cause."]),
         recommended_next_steps=diagnosis.get("recommended_next_steps", []),
         preventive_guidance=diagnosis.get("preventive_guidance", []),
-        analysis_mode="demonstration",
+        analysis_mode=mode,
         analysis_method=diagnosis["analysis_method"],
         model_version=diagnosis.get("model_version"),
         data_source=diagnosis["data_source"],
@@ -199,7 +178,7 @@ async def analyze_plant_image(
         user_id=current_user.id,
         entity_type="crop_doctor_report",
         entity_id=str(report.id),
-        details={"condition_code": report.condition_code, "mode": "demonstration"},
+        details={"condition_code": report.condition_code, "mode": mode},
     )
     db.commit()
     db.refresh(report)

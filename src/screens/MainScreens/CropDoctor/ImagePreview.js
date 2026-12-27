@@ -27,21 +27,12 @@ import {
   pickPlantPhotoFromGallery,
 } from '../../../utils/plantImagePicker';
 
-const CROP_OPTIONS = ['Wheat', 'Rice', 'Cotton', 'Tomato', 'Potato', 'Maize', 'Chili', 'Okra', 'Other'];
-const PLANT_PARTS = ['Leaf', 'Stem', 'Fruit', 'Flower', 'Whole Plant'];
-const DEV_SCENARIOS = [
-  { key: '', label: 'Auto (Inconclusive for arbitrary photo)' },
-  { key: 'nitrogen_deficiency', label: 'Scenario A · Nitrogen Deficiency' },
-  { key: 'magnesium_deficiency', label: 'Scenario B · Magnesium Deficiency' },
-  { key: 'early_blight', label: 'Scenario C · Early Blight' },
-  { key: 'healthy_plant', label: 'Scenario D · Healthy Plant' },
-  { key: 'unknown_condition', label: 'Scenario E · Unknown Condition' },
-];
+const CROP_OPTIONS = ['Tomato','Potato'];
 
 export function ImagePreview({ navigation, route }) {
   const [imageAsset, setImageAsset] = useState(route?.params?.imageAsset || null);
   const [plantType, setPlantType] = useState(route?.params?.presetPlantType || '');
-  const [affectedPart, setAffectedPart] = useState(route?.params?.presetPart || 'Leaf');
+  
   const [symptomDescription, setSymptomDescription] = useState('');
   const [demoScenario, setDemoScenario] = useState(route?.params?.presetScenario || '');
 
@@ -49,27 +40,30 @@ export function ImagePreview({ navigation, route }) {
   const [statusText, setStatusText] = useState('Uploading plant image...');
   const [uploadProgress, setUploadProgress] = useState(0);
 
+  const affectedPart = demoScenario ? route?.params?.presetPart || 'Leaf' : 'Leaf';
+  const ready=Boolean(__DEV__ && demoScenario)||CROP_OPTIONS.includes(plantType);
   const validation = validateSelectedPlantImage(imageAsset);
 
   async function handleRetake() {
     const next = await capturePlantPhotoFromCamera();
     if (next) {
-      setImageAsset(next);
+      setPlantType(''); setDemoScenario(''); setImageAsset(next);
     }
   }
 
   async function handleChangeImage() {
     const next = await pickPlantPhotoFromGallery();
     if (next) {
-      setImageAsset(next);
+      setPlantType(''); setDemoScenario(''); setImageAsset(next);
     }
   }
 
   function handleRemoveImage() {
-    setImageAsset(null);
+    setPlantType(''); setDemoScenario(''); setImageAsset(null);
   }
 
   async function handleAnalyze() {
+    if(!ready || analyzing)return;
     if (!validation.valid) {
       feedback.warning('Invalid Image', validation.error);
       return;
@@ -101,6 +95,7 @@ export function ImagePreview({ navigation, route }) {
       navigation.replace(ROUTES.CROP_DOCTOR_RESULT, {
         report,
         localImageUri: imageAsset.uri,
+        retryAsset:demoScenario?null:imageAsset,
       });
     } catch (err) {
       setAnalyzing(false);
@@ -114,8 +109,8 @@ export function ImagePreview({ navigation, route }) {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
-        title="Image Preview"
-        subtitle="Confirm image clarity before analysis"
+        title="Leaf check"
+        subtitle="Choose your crop and check the photo"
         onBack={() => navigation.goBack()}
         dark
       />
@@ -127,122 +122,34 @@ export function ImagePreview({ navigation, route }) {
           style={styles.bodyScroll}
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled">
+          {demoScenario ? <Card style={styles.card}><Text style={styles.sectionTitle}>Reference example</Text><Text style={styles.label}>This uses a saved answer. Choose a new photo to run the model.</Text></Card> :
           <Card style={styles.card}>
-            {imageAsset?.uri ? (
-              <View style={styles.previewWrap}>
-                <Image
-                  source={{ uri: imageAsset.uri }}
-                  style={styles.previewImage}
-                  resizeMode="cover"
-                />
-                <Pressable onPress={handleRemoveImage} style={styles.removeBtn}>
-                  <Trash2 size={16} color={colors.white} />
-                </Pressable>
-              </View>
-            ) : (
-              <View style={styles.emptyPreview}>
-                <Text style={styles.emptyTitle}>No Image Selected</Text>
-                <Text style={styles.emptySub}>
-                  Take a photo or choose a JPEG/PNG image from your gallery to enable analysis.
-                </Text>
-              </View>
-            )}
-
-            <View style={styles.actionRow}>
-              <Button
-                title="Retake Photo"
-                variant="outline"
-                onPress={handleRetake}
-                icon={<Camera size={15} color={colors.primary} />}
-                style={styles.halfLeft}
-              />
-              <Button
-                title="Change Image"
-                variant="outline"
-                onPress={handleChangeImage}
-                icon={<ImageIcon size={15} color={colors.primary} />}
-                style={styles.halfRight}
-              />
+            <Text style={styles.sectionTitle}>1 · Which plant is this?</Text>
+            <View style={{flexDirection:'row',gap:10}}>
+              {CROP_OPTIONS.map(crop=><Pressable key={crop} accessibilityRole="radio" accessibilityState={{checked:plantType===crop}} onPress={()=>setPlantType(crop)}
+                 style={{flex:1,minHeight:48,borderRadius:14,justifyContent:'center',alignItems:'center',backgroundColor:plantType===crop?colors.primary:colors.softGreen}}>
+                  <Text style={{fontWeight:'700',fontSize:16,color:plantType===crop?'white':colors.primary}}>{plantType===crop?'✓ ':''}{crop}</Text>
+              </Pressable>)}
             </View>
-
-            <View style={styles.tipBox}>
-              <Sun size={15} color={colors.secondary} />
-              <Text style={styles.tipText}>
-                For best results, photograph the affected leaf or fruit closely in natural daylight
-                without harsh shadows or blur.
-              </Text>
-            </View>
-          </Card>
-
+            <Text accessibilityLiveRegion="polite" style={{fontSize:14,lineHeight:20,color:colors.textSecondary,marginTop:10}}>{plantType?'Selected · '+plantType+' leaf':'Select a crop to enable the scan. Other plants are not supported yet.'}</Text>
+          </Card>}
           <Card style={styles.card}>
-            <Text style={styles.sectionTitle}>Optional Plant Context</Text>
-
-            <Text style={styles.label}>Crop / Plant Type (Optional)</Text>
-            <View style={styles.chipRow}>
-              {CROP_OPTIONS.map(crop => (
-                <Pressable
-                  key={crop}
-                  onPress={() => setPlantType(plantType === crop ? '' : crop)}
-                  style={[styles.chip, plantType === crop && styles.chipActive]}>
-                  <Text style={[styles.chipText, plantType === crop && styles.chipTextActive]}>
-                    {crop}
-                  </Text>
-                </Pressable>
-              ))}
+            <Text style={styles.sectionTitle}>{demoScenario?'Sample photo':'2 · Check the whole leaf'}</Text>
+            {imageAsset?.uri?<View style={styles.previewWrap}>
+              <Image source={{uri:imageAsset.uri}} style={styles.previewImage} resizeMode="contain"/>
+              <Pressable accessibilityRole="button" accessibilityLabel="Remove photo" hitSlop={6} onPress={handleRemoveImage} style={styles.removeBtn}><Trash2 size={17} color="white"/></Pressable>
+            </View>:null}
+            <View style={{flexDirection:'row',gap:10,marginBottom:12}}>
+              {[[Camera,'Camera',handleRetake],[ImageIcon,'Gallery',handleChangeImage]].map(([Icon,name,fn])=>
+                <Pressable accessibilityRole="button" key={name} onPress={fn} style={{flex:1,minHeight:44,borderWidth:1,borderColor:colors.border,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:6,borderRadius:12}}>
+                  <Icon size={17} color={colors.primary}/><Text style={{color:colors.primary,fontWeight:'600'}}>{name}</Text></Pressable>)}
             </View>
-
-            <Text style={styles.label}>Affected Plant Part (Optional)</Text>
-            <View style={styles.chipRow}>
-              {PLANT_PARTS.map(part => (
-                <Pressable
-                  key={part}
-                  onPress={() => setAffectedPart(part)}
-                  style={[styles.chip, affectedPart === part && styles.chipActive]}>
-                  <Text style={[styles.chipText, affectedPart === part && styles.chipTextActive]}>
-                    {part}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <TextInputField
-              label="Symptom Description (Optional)"
-              value={symptomDescription}
-              onChangeText={setSymptomDescription}
-              multiline
-              placeholder="e.g. Yellowing started on lower leaves after recent irrigation..."
-            />
+            <View style={styles.tipBox}><Sun size={17} color={colors.primary}/><Text style={styles.tipText}>{validation.valid?'One leaf, in focus, with all edges visible. Use even daylight and a plain background.':validation.error}</Text></View>
           </Card>
-
-          {__DEV__ ? (
-            <Card style={styles.card}>
-              <Text style={styles.sectionTitle}>FYP Evaluation Scenario Selector (Dev Only)</Text>
-              <Text style={styles.devHint}>
-                In production, this selector is hidden and arbitrary photos return an inconclusive
-                result until a validated ML model is deployed.
-              </Text>
-              <View style={styles.chipRow}>
-                {DEV_SCENARIOS.map(sc => (
-                  <Pressable
-                    key={sc.key || 'auto'}
-                    onPress={() => setDemoScenario(sc.key)}
-                    style={[styles.chip, demoScenario === sc.key && styles.chipActive]}>
-                    <Text
-                      style={[styles.chipText, demoScenario === sc.key && styles.chipTextActive]}>
-                      {sc.label}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            </Card>
-          ) : null}
-
-          <Button
-            title="Analyze Plant"
-            onPress={handleAnalyze}
-            disabled={!validation.valid || analyzing}
-            icon={<Sparkles size={17} color={colors.white} />}
-          />
+          <Button title={demoScenario?'View sample':plantType?'Check '+plantType.toLowerCase()+' leaf':'Select a crop first'}
+            onPress={handleAnalyze} disabled={!validation.valid || !ready || analyzing} icon={<Sparkles size={17} color="white"/>}/>
+          {!demoScenario&&<Text style={{marginVertical:12,fontSize:13,lineHeight:19,color:colors.textSecondary}}>Checks healthy appearance, early blight and late blight only. Notes do not affect the model score.</Text>}
+          <TextInputField label="Notes (optional)" value={symptomDescription} onChangeText={setSymptomDescription} multiline placeholder="When did you notice the change?"/>
         </ScrollView>
       </KeyboardAvoidingView>
 

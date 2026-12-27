@@ -46,7 +46,7 @@ export function registerUnauthorizedHandler(handler) {
 }
 
 function flushRefreshQueue(error, newAccessToken = null) {
-  refreshWaitQueue.forEach(item => {
+  refreshWaitQueue.forEach((item) => {
     if (error) {
       item.reject(error);
     } else {
@@ -56,7 +56,7 @@ function flushRefreshQueue(error, newAccessToken = null) {
   refreshWaitQueue = [];
 }
 
-apiClient.interceptors.request.use(async config => {
+apiClient.interceptors.request.use(async (config) => {
   if (!memoryAccessToken) {
     const stored = await loadAuthTokens();
     if (stored?.accessToken) {
@@ -71,8 +71,8 @@ apiClient.interceptors.request.use(async config => {
 });
 
 apiClient.interceptors.response.use(
-  response => response,
-  async error => {
+  (response) => response,
+  async (error) => {
     const originalRequest = error.config;
     const status = error?.response?.status;
 
@@ -88,7 +88,7 @@ apiClient.interceptors.response.use(
     if (isRefreshing) {
       return new Promise((resolve, reject) => {
         refreshWaitQueue.push({
-          resolve: token => {
+          resolve: (token) => {
             originalRequest.headers.Authorization = `Bearer ${token}`;
             resolve(apiClient(originalRequest));
           },
@@ -117,6 +117,7 @@ apiClient.interceptors.response.use(
       setInMemoryTokens(access_token, refresh_token);
       if (stored?.rememberMe !== false) {
         await saveAuthTokens({
+          gardenOwner: stored?.gardenOwner,
           accessToken: access_token,
           refreshToken: refresh_token,
           rememberMe: true,

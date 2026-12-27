@@ -8,7 +8,8 @@ import { feedback } from '../../utils/feedback';
 import { gardenService } from '../../services/gardenService';
 import { colors as c } from '../../theme';
 import {
-  Frame, Tap,
+  Frame,
+  Tap,
   Status,
   Field,
   Choice,
@@ -133,7 +134,7 @@ function Editor({ id, initial, navigation }) {
       const pos = await fetchCurrentLocation(true);
       if (!pos) throw Error();
       update({ latitude: pos.latitude.toFixed(6), longitude: pos.longitude.toFixed(6) });
-      refreshWeek(n => n + 1);
+      refreshWeek((n) => n + 1);
     } catch {
       feedback.warning('Location unavailable', 'You can still enter the garden area manually.');
     } finally {
@@ -173,7 +174,10 @@ function Editor({ id, initial, navigation }) {
           id,
           id ? { ...form, version: initial.version } : form,
         );
-        feedback.success(id ? 'Garden updated' : 'Garden saved', result.name);
+        feedback.success(
+          id ? 'Garden updated' : 'Garden saved',
+          result.layout_update || result.name,
+        );
         done(true);
       }
     } catch (e) {
@@ -307,21 +311,58 @@ function Editor({ id, initial, navigation }) {
                 </Text>
               )}
               <View style={s.row}>
-                <Tap accessibilityLabel="Use current GPS" disabled={loading} onPress={locate}
-                  style={[s.row,{flex:1,minHeight:44,justifyContent:'center',gap:5,borderRadius:13,backgroundColor:c.primary}]}>
-                  <LocateFixed color={c.white} size={16}/>
-                  <Text style={{fontSize:13,fontWeight:'700',color:c.white}}>{loading?'Locating…':'Use GPS'}</Text>
+                <Tap
+                  accessibilityLabel="Use current GPS"
+                  disabled={loading}
+                  onPress={locate}
+                  style={[
+                    s.row,
+                    {
+                      flex: 1,
+                      minHeight: 44,
+                      justifyContent: 'center',
+                      gap: 5,
+                      borderRadius: 13,
+                      backgroundColor: c.primary,
+                    },
+                  ]}
+                >
+                  <LocateFixed color={c.white} size={16} />
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: c.white }}>
+                    {loading ? 'Locating…' : 'Use GPS'}
+                  </Text>
                 </Tap>
-                <Tap accessibilityLabel="Clear coordinates" disabled={loading||form.latitude==null}
-                  style={[s.row,{flex:1,minHeight:44,justifyContent:'center',gap:5,borderRadius:13,backgroundColor:c.softGreen}]}
-                  onPress={()=>{suggest(null);refreshWeek(0);update({latitude:null,longitude:null})}}>
-                  <X color={c.primary} size={16}/><Text style={[s.label,{fontSize:13}]}>Clear GPS</Text>
+                <Tap
+                  accessibilityLabel="Clear coordinates"
+                  disabled={loading || form.latitude == null}
+                  style={[
+                    s.row,
+                    {
+                      flex: 1,
+                      minHeight: 44,
+                      justifyContent: 'center',
+                      gap: 5,
+                      borderRadius: 13,
+                      backgroundColor: c.softGreen,
+                    },
+                  ]}
+                  onPress={() => {
+                    suggest(null);
+                    refreshWeek(0);
+                    update({ latitude: null, longitude: null });
+                  }}
+                >
+                  <X color={c.primary} size={16} />
+                  <Text style={[s.label, { fontSize: 13 }]}>Clear GPS</Text>
                 </Tap>
               </View>
               {form.latitude != null && !loading && (
                 <GardenWeek
                   key={[form.latitude, form.longitude, gpsAttempt].join('/')}
-                  place={hint?.city ? 'Near '+hint.city+', '+hint.country : 'Garden GPS'} lat={form.latitude} lon={form.longitude} automatic={gpsAttempt > 0}
+                  place={hint?.city ? 'Near ' + hint.city + ', ' + hint.country : 'Garden GPS'}
+                  lat={form.latitude}
+                  lon={form.longitude}
+                  automatic={gpsAttempt > 0}
                 />
               )}
             </View>

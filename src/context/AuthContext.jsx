@@ -1,3 +1,6 @@
+import OfflinePlans from '../screens/gardens/OfflinePlans';
+import { AppState } from 'react-native';
+import { sessionChanged, syncReminders } from '../services/growthService';
 import React, { createContext, useCallback, useEffect, useState } from 'react';
 import {
   initializeApiClient,
@@ -10,6 +13,8 @@ import { clearAuthTokens, loadAuthTokens, saveAuthTokens } from '../utils/tokenS
 export const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
+  const [offline, showOffline] = useState(null),
+    [attempt, retry] = useState(0);
   const [user, setUser] = useState(null);
   const [isInitializing, setIsInitializing] = useState(true);
   const [sessionError, setSessionError] = useState(null);
@@ -22,18 +27,28 @@ export function AuthProvider({ children }) {
 
     let active = true;
     async function restoreSession() {
+      let stored;
       try {
         await initializeApiClient();
-        const stored = await loadAuthTokens();
+        stored = await loadAuthTokens();
         if (!stored?.accessToken) {
           return;
         }
         setInMemoryTokens(stored.accessToken, stored.refreshToken);
         const me = await authService.getMe();
         if (active) {
-          setUser(me);
+          if (me.roles?.includes('home_gardener') && !stored.gardenOwner) {
+            const latest = await loadAuthTokens();
+            if (active && latest)
+              await saveAuthTokens({ ...latest, gardenOwner: me.id }).catch(() => {});
+          }
+          if (active) setUser(me);
         }
-      } catch {
+      } catch (e) {
+        if (active && stored?.gardenOwner && !e.response && e.isAxiosError) {
+          showOffline(stored.gardenOwner);
+          return;
+        }
         setInMemoryTokens(null, null);
         await clearAuthTokens();
         if (active) {
@@ -50,7 +65,18 @@ export function AuthProvider({ children }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
+
+  const gardenerId = user?.roles?.includes('home_gardener') ? user.id : null;
+  useEffect(() => {
+    if (isInitializing) return;
+    sessionChanged(gardenerId).catch(() => {});
+    if (!gardenerId) return;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') syncReminders().catch(() => {});
+    });
+    return () => sub.remove();
+  }, [gardenerId, isInitializing]);
 
   async function login({ identifier, password, rememberMe = true }) {
     setSessionError(null);
@@ -62,6 +88,7 @@ export function AuthProvider({ children }) {
     setInMemoryTokens(data.access_token, data.refresh_token);
     if (rememberMe) {
       await saveAuthTokens({
+        gardenOwner: data.user.roles?.includes('home_gardener') ? data.user.id : null,
         accessToken: data.access_token,
         refreshToken: data.refresh_token,
         rememberMe: true,
@@ -92,6 +119,17 @@ export function AuthProvider({ children }) {
     }
   }
 
+  if (offline)
+    return (
+      <OfflinePlans
+        owner={offline}
+        retry={() => {
+          setIsInitializing(true);
+          showOffline(null);
+          retry((x) => x + 1);
+        }}
+      />
+    );
   return (
     <AuthContext.Provider
       value={{
@@ -103,7 +141,8 @@ export function AuthProvider({ children }) {
         login,
         logout,
         refreshUser,
-      }}>
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

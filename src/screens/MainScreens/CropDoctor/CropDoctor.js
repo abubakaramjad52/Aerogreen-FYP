@@ -162,12 +162,11 @@ export function CropDoctor({ navigation }) {
           />
           <View style={styles.heroOverlay}>
             <View style={styles.demoTag}>
-              <Text style={styles.demoTagText}>DEMONSTRATION DIAGNOSTIC PIPELINE</Text>
+              <Text style={styles.demoTagText}>EXPERIMENTAL · LEAF CHECK</Text>
             </View>
-            <Text style={styles.heroTitle}>Identify Plant Diseases &amp; Deficiencies</Text>
+            <Text style={styles.heroTitle}>Check a tomato or potato leaf</Text>
             <Text style={styles.heroSub}>
-              Capture or upload a plant image to explore possible diseases, nutrient deficiencies,
-              and plant health problems.
+              Take a photo of one whole leaf. Then choose Tomato or Potato.
             </Text>
           </View>
         </View>
@@ -187,8 +186,7 @@ export function CropDoctor({ navigation }) {
               </View>
             </View>
             <Text style={styles.sectionHint}>
-              Test deterministic Scenarios A–D directly, or upload any camera/gallery photo to verify
-              honest inconclusive handling (Scenario E).
+              These examples use saved answers. Use the camera or gallery for the test model.
             </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               {DEMO_SAMPLES.map(sample => (
@@ -286,7 +284,7 @@ export function CropDoctor({ navigation }) {
                         {item.condition_category} · {formatDateShort(item.created_at)}
                       </Text>
                       <StatusBadge
-                        label={item.is_saved ? 'Saved Report' : 'Demo Scan'}
+                        label={item.is_saved ? 'Saved Report' : item.analysis_mode==='ml_model'?'Test model':'Demo Scan'}
                         tone={item.is_saved ? 'success' : 'neutral'}
                         style={styles.mtXs}
                       />

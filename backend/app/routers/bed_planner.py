@@ -1,3 +1,4 @@
+from app.services.garden_care import stages
 from uuid import UUID, uuid4
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import text
@@ -47,6 +48,10 @@ def nearby(body: Place, user: User = gardener):
 
 @router.get("/{uid}/layout")
 def load(uid: UUID, user: User = gardener, db: Session = connection):
+    return load_data(uid, user, db, True)
+
+
+def load_data(uid, user, db, include_stages=False):
     g = owned(db, user, uid)
     saved = current(db, uid)
     catalog = rules(db)
@@ -61,6 +66,7 @@ def load(uid: UUID, user: User = gardener, db: Session = connection):
         except HTTPException:
             stale = True
     return dict(
+        journal=stages(db, uid) if include_stages else {},
         garden=output(g),
         catalog=list(catalog.values()),
         saved=dict(saved) if saved else None,

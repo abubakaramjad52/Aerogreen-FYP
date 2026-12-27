@@ -1,3 +1,4 @@
+import LeafReport from './LeafReport';
 import {feedback} from '../../../utils/feedback';
 import React, { useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -65,10 +66,11 @@ export function AnalysisResult({ navigation, route }) {
       <ScrollView style={styles.bodyScroll} contentContainerStyle={styles.scrollContent}>
         {imageSource ? (
           <View style={styles.photoCard}>
-            <Image source={imageSource} style={styles.photo} resizeMode="cover" />
+            <Image source={imageSource} style={styles.photo} resizeMode="contain" />
           </View>
         ) : null}
 
+        {report.analysis_mode==='ml_model'?<LeafReport report={report} navigation={navigation} asset={route?.params?.retryAsset}/>:<>
         <DiagnosisResultCard report={report} />
 
         {/* Alternative Possible Conditions */}
@@ -151,28 +153,29 @@ export function AnalysisResult({ navigation, route }) {
           <Text style={styles.disclaimer}>{report.disclaimer}</Text>
         </Card>
 
+        </>}
         {/* Save Report Card */}
         <Card style={styles.sectionCard}>
           <TextInputField
-            label="Farmer Field Notes (Optional)"
+            label="Notes (optional)"
             value={notes}
             onChangeText={setNotes}
             multiline
             placeholder="Record field block, irrigation date, or follow-up reminder..."
           />
           <Button
-            title={report.is_saved ? 'Saved in Scan History (Update Notes)' : 'Save Report to PostgreSQL'}
+            title={report.is_saved ? 'Update notes' : 'Save report'}
             onPress={handleSaveReport}
             loading={saving}
             icon={<BookmarkCheck size={17} color={colors.white} />}
           />
-          <Button
-            title="Scan Another Plant"
+          {!(report.analysis_mode==='ml_model'&&report.condition_code==='unknown_condition')&&<Button
+            title="Scan another leaf" 
             variant="outline"
             onPress={() => navigation.navigate(ROUTES.CROP_DOCTOR_HOME)}
             icon={<Camera size={16} color={colors.primary} />}
             style={styles.mtMd}
-          />
+          />}
         </Card>
       </ScrollView>
     </SafeAreaView>

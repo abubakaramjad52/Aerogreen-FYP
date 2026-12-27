@@ -62,6 +62,10 @@ def store(db, row, body):
     try:
         db.flush()
         result = output(row)
+        if row.version > 1:
+            from app.services.garden_care import rebuild
+
+            result["layout_update"] = rebuild(db, row)
         db.commit()
         return result
     except IntegrityError as e:
@@ -173,7 +177,13 @@ def garden_week(body: Place, user: User = gardener, db: Session = connection):
     return garden_weather.forecast(body.lat, body.lon)
 
 
+class Room(BaseModel):
+    temperature: float = Field(ge=-10, le=60, allow_inf_nan=False)
+    sun: float = Field(ge=0, le=24, allow_inf_nan=False)
+
+
 class Selection(BaseModel):
+    room: Room | None = None
     model_config = ConfigDict(extra="forbid", strict=True)
     version: int = Field(ge=1)
     city: Place | None = None
@@ -200,6 +210,15 @@ def recommendations(
     owner = user.id
     row = owned(db, user, uid)
     check_version(row, body.version)
+    if row.space_type == "indoor" and body.room:
+        from app.services.garden_care import room_matches
+
+        rules = db.execute(
+            text("SELECT * FROM garden_plant_rules WHERE enabled ORDER BY name")
+        ).mappings()
+        return dict(
+            items=room_matches(profile(row), body.room, rules), version=row.version
+        )
     if row.space_type == "indoor":
         raise HTTPException(
             422,

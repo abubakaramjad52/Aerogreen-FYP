@@ -27,9 +27,9 @@ export function DiagnosisResultCard({ report }) {
     <Card style={styles.card}>
       {/* Mandatory Transparent Demonstration Disclaimer */}
       <View style={styles.demoBanner}>
-        <Text style={styles.demoTitle}>Demonstration Analysis — Not a verified AI diagnosis.</Text>
+        <Text style={styles.demoTitle}>{report.analysis_mode==='ml_model'?'Experimental leaf screening':'Reference example · Demo'}</Text>
         <Text style={styles.demoSub}>
-          Always verify plant health findings with a laboratory test or agricultural specialist.
+          {report.disclaimer}
         </Text>
       </View>
 

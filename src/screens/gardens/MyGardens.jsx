@@ -1,3 +1,7 @@
+import { syncReminders } from '../../services/growthService';
+import OfflinePlans from './OfflinePlans';
+import { AuthContext } from '../../context/AuthContext';
+import { Leaf, LayoutGrid, Droplets, Pencil, Trash2 } from 'lucide-react-native';
 import GardenSearch from './GardenSearch';
 import React, { useCallback, useState, useRef } from 'react';
 import { View, Text, ImageBackground, Keyboard } from 'react-native';
@@ -21,6 +25,8 @@ import {
 } from './GardenUI';
 
 export function MyGardens({ navigation: nav }) {
+  const { user } = React.useContext(AuthContext);
+  const listScroll=useRef(null);
   const [searching, toggle] = useState(false),
     [q, query] = useState(''),
     [offset, move] = useState(0);
@@ -29,17 +35,32 @@ export function MyGardens({ navigation: nav }) {
   function search(value) {
     Keyboard.dismiss();
     toggle(false);
+    listScroll.current?.scrollTo({y:0,animated:false});
     move(0);
     query(value.trim());
-    if(q===value.trim() && offset===0) feed.reload();
+    if (q === value.trim() && offset === 0) feed.reload();
   }
   return (
-    <Frame title="My Gardens" action={
-      <Tap accessibilityLabel="Search gardens" onPress={()=>toggle(true)} style={[s.icon,{backgroundColor:c.softGreen}]}>
-        <Search color={c.primary} size={21}/>
-      </Tap>
-    } menu onBack={() => nav.getParent().openDrawer()}>
-      <ImageBackground source={AppImages.banners.kitchenGardening} imageStyle={{ borderRadius: 23 }}>
+    <Frame
+      title="My Gardens"
+      scrollRef={listScroll}
+      header={searching?<GardenSearch initial={q} close={()=>toggle(false)} submit={search}/>:null}
+      action={
+        <Tap
+          accessibilityLabel="Search gardens"
+          onPress={() => toggle(true)}
+          style={[s.icon, { backgroundColor: c.softGreen }]}
+        >
+          <Search color={c.primary} size={21} />
+        </Tap>
+      }
+      menu
+      onBack={() => nav.getParent().openDrawer()}
+    >
+      {!q && <ImageBackground
+        source={AppImages.banners.kitchenGardening}
+        imageStyle={{ borderRadius: 23 }}
+      >
         <View style={[s.hero, { backgroundColor: '#103B2BC7' }]}>
           <Text style={[s.kicker, { color: c.softGreen }]}>GARDEN JOURNAL</Text>
           <Text style={[s.heading, { color: c.white }]}>Your growing spaces</Text>
@@ -48,16 +69,37 @@ export function MyGardens({ navigation: nav }) {
           </Text>
           <Btn label="+  Create garden" light onPress={() => nav.navigate('GardenForm')} />
         </View>
-      </ImageBackground>
-      {searching && <GardenSearch initial={q} close={()=>toggle(false)} submit={search}
-        open={id=>{toggle(false); nav.navigate('GardenDetails',{id})}}/>}
+      </ImageBackground>}
       <View style={s.row}>
-        {q ? <Tap accessibilityLabel="Clear search" onPress={()=>search('')} style={[s.row,{backgroundColor:c.softGreen,paddingHorizontal:12,minHeight:44,borderRadius:22,flex:1}]}>
-          <Text style={[s.label,{flex:1}]} numberOfLines={1}>{q}</Text><X color={c.primary} size={16}/>
-        </Tap> : <Text style={[s.title,{flex:1}]}>Recently updated</Text>}
-        <Tap style={s.icon} accessibilityLabel="Refresh gardens" onPress={feed.reload}><RefreshCw color={c.primary} size={19}/></Tap>
+        {q ? (
+          <Tap
+            accessibilityLabel="Clear search"
+            onPress={() => search('')}
+            style={[
+              s.row,
+              {
+                backgroundColor: c.softGreen,
+                paddingHorizontal: 12,
+                minHeight: 44,
+                borderRadius: 22,
+                flex: 1,
+              },
+            ]}
+          >
+            <Text style={[s.label, { flex: 1 }]} numberOfLines={1}>
+              {q}
+            </Text>
+            <X color={c.primary} size={16} />
+          </Tap>
+        ) : (
+          <Text style={[s.title, { flex: 1 }]}>Recently updated</Text>
+        )}
+        <Tap style={s.icon} accessibilityLabel="Refresh gardens" onPress={feed.reload}>
+          <RefreshCw color={c.primary} size={19} />
+        </Tap>
       </View>
       <Status feed={feed} />
+      {!!feed.error && <OfflinePlans owner={user?.id} />}
       {feed.data?.items.length === 0 && (
         <View style={s.card}>
           <Text style={s.body}>
@@ -94,7 +136,11 @@ export function MyGardens({ navigation: nav }) {
         {offset > 0 && <Btn light label="Previous" onPress={() => move(offset - 15)} />}
         {feed.data?.more && <Btn light label="Next page" onPress={() => move(offset + 15)} />}
       </View>
-      <Btn light label="Browse plant guides" onPress={() => nav.navigate(ROUTES.KITCHEN_GARDENING)} />
+      <Btn
+        light
+        label="Browse plant guides"
+        onPress={() => nav.navigate(ROUTES.KITCHEN_GARDENING)}
+      />
     </Frame>
   );
 }
@@ -111,11 +157,14 @@ export function GardenDetails({ route, navigation: nav }) {
     lock(true);
     try {
       await gardenService.remove(id, row.version);
+      syncReminders().catch(() =>
+        feedback.warning('Reminder sync pending', 'Reopen AeroGreen when connected.'),
+      );
       feedback.success('Garden deleted');
       if (nav.isFocused()) nav.goBack();
     } catch (e) {
       feedback.error('Could not confirm deletion', problem(e));
-      if(q===value.trim() && offset===0) feed.reload();
+      feed.reload();
     } finally {
       pending.current = false;
       lock(false);
@@ -124,7 +173,9 @@ export function GardenDetails({ route, navigation: nav }) {
   function confirm() {
     feedback.confirm(
       'Delete garden?',
-      'Permanently remove “' + row.name + '” and its measurements and saved layout? This cannot be undone.',
+      'Permanently remove “' +
+        row.name +
+        '” and all measurements, layouts, watering logs and growth photos? This cannot be undone.',
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Delete', style: 'destructive', onPress: remove },
@@ -137,20 +188,66 @@ export function GardenDetails({ route, navigation: nav }) {
       {row && (
         <>
           <Summary row={row} />
-          <Btn label="Garden layout" disabled={busy} onPress={() => nav.navigate("LayoutPlanner", { id })} />
-          <Btn light label="Recommended plants" disabled={busy} onPress={() => nav.navigate("PlantMatches", { id })} />
+          <View style={[s.card, { gap: 0, paddingVertical: 4 }]}>
+            {[
+              [LayoutGrid, 'Garden layout', 'LayoutPlanner'],
+              [Droplets, 'Watering schedule', 'Watering'],
+              [Sprout, 'Recommended plants', 'PlantMatches'],
+              [Leaf, 'Growth journal', 'Growth'],
+            ].map(([Icon, label, screen], i) => (
+              <Tap
+                key={screen}
+                disabled={busy}
+                accessibilityLabel={label}
+                style={[
+                  s.row,
+                  { paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderColor: c.border },
+                ]}
+                onPress={() => nav.navigate(screen, { id })}
+              >
+                <View style={[s.icon, { backgroundColor: c.softGreen }]}>
+                  <Icon size={21} color={c.primary} />
+                </View>
+                <Text style={[s.label, { flex: 1 }]}>{label}</Text>
+                <ChevronRight size={18} color={c.secondary} />
+              </Tap>
+            ))}
+          </View>
+          <View style={s.row}>
+            {[
+              [Pencil, 'Edit garden', () => nav.navigate('GardenForm', { id })],
+              [Trash2, busy ? 'Deleting…' : 'Delete garden', confirm],
+            ].map(([Icon, label, action], i) => (
+              <Tap
+                key={i}
+                disabled={busy}
+                accessibilityLabel={label}
+                onPress={action}
+                style={{
+                  flex: 1,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  minHeight: 50,
+                  padding: 8,
+                  borderRadius: 15,
+                  backgroundColor: i ? '#FFF1EC' : c.softGreen,
+                }}
+              >
+                <Icon size={17} color={i ? '#923D2D' : c.primary} />
+                <Text
+                  style={[
+                    s.label,
+                    { flexShrink: 1, fontSize: 14, color: i ? '#923D2D' : c.primary },
+                  ]}
+                >
+                  {label}
+                </Text>
+              </Tap>
+            ))}
+          </View>
           <Text style={s.body}>Last saved · {new Date(row.updated_at).toLocaleString()}</Text>
-          <Btn
-            label="Edit garden"
-            disabled={busy}
-            onPress={() => nav.navigate('GardenForm', { id })}
-          />
-          <Btn
-            danger
-            label={busy ? 'Deleting…' : 'Delete garden'}
-            onPress={confirm}
-            disabled={busy}
-          />
         </>
       )}
     </Frame>

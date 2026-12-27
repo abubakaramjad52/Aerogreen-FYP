@@ -34,9 +34,47 @@ const paper = { color: '#EBF9DE', lineHeight: 21 };
 const metric = (x) =>
   Number(x) > 0 && Number(x) < 0.0001 ? '<0.0001' : String(+Number(x).toFixed(4));
 const valid = (v) => /^\d{1,5}(\.\d{1,2})?$/.test(v) && Number(v) <= 10000;
+function layoutIssues(g, axis, path, edge, items, catalog) {
+  const errors = {};
+  const width = g.unit === 'ft' ? 30.48 : 100;
+  const across = Number(g[axis === 'length' ? 'width' : 'length']) * width;
+  const along = Number(g[axis]) * width;
+  const sizeMessage = (v) =>
+    !v ? 'Enter 0 if you don’t need this.' : 'Use 0–10,000 cm, with up to 2 decimal places.';
+  if (!valid(path)) errors.path = sizeMessage(path);
+  if (!valid(edge)) errors.edge = sizeMessage(edge);
+  if (!errors.edge && 2 * Number(edge) >= Math.min(across, along) - 1e-8)
+    errors.edge = 'Reduce the edge space to leave room for plants.';
+  if (!errors.path && !errors.edge && Number(path) + 2 * Number(edge) >= across - 1e-8)
+    errors.path = 'Make the path narrower or reduce the edge space.';
+  if (!items.length) errors.crops = 'Select at least one crop.';
+  if (items.length > 8) errors.crops = 'Choose up to 8 crops. Deselect extra crops below.';
+  for (const z of items) {
+    const name = catalog.find((r) => r.code === z.code)?.name;
+    if (!name) errors[z.code + '-rule'] = 'This crop is unavailable. Remove it to continue.';
+    if (!/^\d{1,3}$/.test(z.shares) || Number(z.shares) < 1 || Number(z.shares) > 100)
+      errors[z.code + '-shares'] = 'Use a whole number from 1 to 100.';
+    const v = z.minimum_cm;
+    if (v && !valid(v)) errors[z.code + '-size'] = 'Use 0–10,000 cm, with up to 2 decimal places.';
+    else if (g.method !== 'bed' && !(Number(v) > 0))
+      errors[z.code + '-size'] =
+        'Enter the width for ' + (name || z.code) + ' in cm, greater than 0.';
+  }
+  return errors;
+}
+function Issue({ message }) {
+  return message ? (
+    <Text
+      accessibilityLiveRegion="polite"
+      style={{ color: '#982D21', fontSize: 14, lineHeight: 20 }}
+    >
+      {message}
+    </Text>
+  ) : null;
+}
 const initialStrip = (code) => ({ code, shares: '1', minimum_cm: '' });
 
-function Chart({ result: r }) {
+export function Chart({ result: r }) {
   const scale = 320 / Math.max(r.x, r.y);
   const w = r.x * scale,
     h = r.y * scale;
@@ -186,6 +224,32 @@ function Editor({ data, navigation, reload, scroll }) {
   React.useEffect(() => {
     scroll.current?.scrollTo?.({ y: 0, animated: false });
   }, [edit, scroll]);
+  const content = useRef(null),
+    anchors = useRef({}),
+    jump = useRef(null);
+  const [checked, check] = useState(false),
+    [attempt, bump] = useState(0);
+  const issues = layoutIssues(g, axis, path, edge, items, catalog);
+  const anchor = (k) => (node) => {
+    anchors.current[k] = node;
+  };
+  const field = (k) => ({ errorText: checked ? issues[k] : undefined, fieldRef: anchor(k) });
+  React.useEffect(() => {
+    if (!attempt || !jump.current) return;
+    const key = jump.current;
+    jump.current = null;
+    const ticket = requestAnimationFrame(() => {
+      const node = anchors.current[key],
+        root = content.current;
+      if (node && root)
+        node.measureLayout(
+          root,
+          (_x, y) => scroll.current?.scrollTo({ y: Math.max(0, y - 4), animated: true }),
+          () => {},
+        );
+    });
+    return () => cancelAnimationFrame(ticket);
+  }, [attempt, scroll]);
   const required = g.method !== 'bed';
   function change(fn, v) {
     changed(true);
@@ -224,26 +288,14 @@ function Editor({ data, navigation, reload, scroll }) {
     Keyboard.dismiss();
     try {
       if (action === 'preview') {
-        if (
-          !items.length ||
-          !valid(path) ||
-          !valid(edge) ||
-          items.some(
-            (z) =>
-              !catalog.some((r) => r.code === z.code) ||
-              !/^\d{1,3}$/.test(z.shares) ||
-              Number(z.shares) < 1 ||
-              Number(z.shares) > 100 ||
-              !valid(z.minimum_cm || '0') ||
-              (required && !Number(z.minimum_cm)),
-          )
-        ) {
-          feedback.warning(
-            'Check your layout',
-            'Choose crops. Enter 1–100 whole shares per crop. Use 0–10,000 cm with up to two decimals. Include footprint widths for containers.',
-          );
+        check(true);
+        const first = Object.keys(issues)[0];
+        if (first) {
+          jump.current = first;
+          bump((x) => x + 1);
           return;
         }
+        check(false);
         const out = await api.plan(g.id, spec());
         display(out);
         mode(false);
@@ -270,7 +322,12 @@ function Editor({ data, navigation, reload, scroll }) {
     ]);
   }
   return (
-    <View pointerEvents={busy ? 'none' : 'auto'} style={{ gap: 14 }}>
+    <View
+      ref={content}
+      collapsable={false}
+      pointerEvents={busy ? 'none' : 'auto'}
+      style={{ gap: 14 }}
+    >
       <View style={s.hero}>
         <Sprout color="#D3F098" />
         <Text style={[s.heading, { color: 'white' }]}>{g.name}</Text>
@@ -301,12 +358,14 @@ function Editor({ data, navigation, reload, scroll }) {
               onChange={(v) => change(rotate, v)}
             />
             <Field
+              {...field('path')}
               label="Centre path width (cm)"
               keyboardType="decimal-pad"
               value={path}
               onChangeText={(v) => change(setPath, v)}
             />
             <Field
+              {...field('edge')}
               label="Clearance on each edge (cm)"
               keyboardType="decimal-pad"
               value={edge}
@@ -316,8 +375,13 @@ function Editor({ data, navigation, reload, scroll }) {
               Zero means none. A centre path splits the growing area into two beds.
             </Text>
           </View>
-          <View style={s.card}>
+          <View
+            ref={anchor('crops')}
+            collapsable={false}
+            style={[s.card, checked && issues.crops && { borderColor: '#AF3529' }]}
+          >
             <Text style={s.title}>2 · Choose crops</Text>
+            <Issue message={checked && issues.crops} />
             <Text style={s.body}>
               Use a single crop for the full bed or tap several for separate strips. Check seasonal
               suitability in Recommended plants.
@@ -369,18 +433,29 @@ function Editor({ data, navigation, reload, scroll }) {
           {items.map((z, i) => {
             const r = catalog.find((a) => a.code === z.code);
             return (
-              <View style={s.card} key={z.code}>
+              <View
+                ref={anchor(z.code + '-rule')}
+                collapsable={false}
+                style={[s.card, checked && issues[z.code + '-rule'] && { borderColor: '#AF3529' }]}
+                key={z.code}
+              >
                 <Text style={s.title}>
                   {i + 1} · {r?.name || z.code}
                 </Text>
-                <Text style={s.body}>{r?.note || 'Rule unavailable. Remove this crop.'}</Text>
+                {r ? (
+                  <Text style={s.body}>{r.note}</Text>
+                ) : (
+                  <Issue message={issues[z.code + '-rule']} />
+                )}
                 <Field
+                  {...field(z.code + '-shares')}
                   label="Shares (1–100)"
                   keyboardType="number-pad"
                   value={z.shares}
                   onChangeText={(v) => update(i, { shares: v })}
                 />
                 <Field
+                  {...field(z.code + '-size')}
                   label={required ? 'Footprint width (cm)' : 'Minimum spacing (cm, optional)'}
                   keyboardType="decimal-pad"
                   value={z.minimum_cm}
@@ -402,7 +477,7 @@ function Editor({ data, navigation, reload, scroll }) {
           })}
           <Btn
             label={busy ? 'Working…' : 'Preview layout'}
-            disabled={busy || !items.length}
+            disabled={busy}
             onPress={() => run('preview')}
           />
         </>

@@ -161,7 +161,7 @@ def test_recommendations(monkeypatch):
                 == "Lahore, Pakistan"
             )
             items = call(a, "POST", url, body=body)["items"]
-            assert len(items) == 8
+            assert len(items) == 12
             assert {x["code"] for x in items if x["status"] == "match"} == {
                 "lettuce",
                 "spinach",
@@ -201,6 +201,13 @@ def test_recommendations(monkeypatch):
             assert set(check().values()) == {"wait"}
             call(a, "PUT", path, body=sample | dict(version=2, space_type="indoor"))
             call(a, "POST", url, 422, body | dict(version=3))
+            inside = call(
+                a, "POST", url, body=dict(version=3, room=dict(temperature=21, sun=6))
+            )
+            assert len(inside["items"]) == 6 and not inside["items"][0]["issues"]
+            call(
+                a, "POST", url, 422, dict(version=3, room=dict(temperature=21, sun=25))
+            )
             assert tx.is_active
         finally:
             app.dependency_overrides.clear()
@@ -213,7 +220,9 @@ def test_recommendations(monkeypatch):
 def test_boundaries():
     from app.services.plant_fit import assess
 
-    rule = dict(name="Bean", season="warm", min_sun=6, low_f=70, high_f=95, spacing_inches=6)
+    rule = dict(
+        name="Bean", season="warm", min_sun=6, low_f=70, high_f=95, spacing_inches=6
+    )
 
     def status(days=7, low=15, **changes):
         g = sample | dict(method="bed", width="0.5", sunlight="6") | changes
@@ -224,5 +233,11 @@ def test_boundaries():
     assert status(width="0.499") == status(sunlight="5.99") == "wait"
     assert status(width="0.153", unit="m") == "match"
     assert status(width="0.152", unit="m") == "wait"
-    assert status(5) == status(low=9) == status(method="pots") == status(water="low") == "check"
+    assert (
+        status(5)
+        == status(low=9)
+        == status(method="pots")
+        == status(water="low")
+        == "check"
+    )
     assert status(4) == status(low=0) == "wait"

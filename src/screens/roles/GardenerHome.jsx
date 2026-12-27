@@ -1,3 +1,4 @@
+import AGRecentGarden6 from '../gardens/RecentGarden6';
 import React from 'react';
 import {Text, View} from 'react-native';
 import {CloudSun, Droplets, Leaf, ScanLine, Sun, ChevronRight} from 'lucide-react-native';
@@ -26,7 +27,7 @@ export default function GardenerHome({navigation}) {
         <Shortcut theme={pine} icon={CloudSun} title="Weather" detail="7-day forecast"
           onPress={()=>navigation.navigate(garden.weather)}/>
       </View>
-      <Section theme={pine} title="Plant of the day" action="All guides" onPress={guides}/>
+      <AGRecentGarden6><Section theme={pine} title="Plant of the day" action="All guides" onPress={guides}/>
       <Tap style={s.card} onPress={()=>navigation.navigate(ROUTES.KITCHEN_PLANT_DETAILS,{plantId:plant.id})}>
         <View style={s.row}>
           <View style={[s.badge,{backgroundColor:pine.tint}]}><Leaf size={20} color={pine.ink}/></View>
@@ -42,7 +43,7 @@ export default function GardenerHome({navigation}) {
           <Text style={[s.tag,{color:pine.ink}]}>GROWING TIP</Text>
           <Text style={s.detail}>{plant.tip}</Text>
         </View>
-      </Tap>
+      </Tap></AGRecentGarden6>
     </Page>
   );
 }

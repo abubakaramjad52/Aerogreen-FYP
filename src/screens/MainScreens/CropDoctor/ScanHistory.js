@@ -125,7 +125,7 @@ export function ScanHistory({ navigation }) {
                     </Text>
                     <View style={styles.badgeRow}>
                       <StatusBadge
-                        label={item.analysis_mode === 'demonstration' ? 'Demo Mode' : 'Verified ML'}
+                        label={item.analysis_mode === 'demonstration' ? 'Demo Mode' : 'Test model'}
                         tone={item.analysis_mode === 'demonstration' ? 'warning' : 'success'}
                       />
                       {item.is_saved ? (
@@ -140,13 +140,13 @@ export function ScanHistory({ navigation }) {
                     onPress={() =>
                       navigation.navigate(ROUTES.CROP_DOCTOR_REPORT_DETAILS, { reportId: item.id })
                     }
-                    style={styles.viewBtn}>
-                    <Eye size={15} color={colors.primary} />
-                    <Text style={styles.viewText}>View Report</Text>
+                    accessibilityRole="button" accessibilityLabel="View report" style={styles.viewBtn}>
+                    <Eye size={19} color={colors.primary} />
+                    
                   </Pressable>
-                  <Pressable onPress={() => confirmDelete(item)} style={styles.delBtn}>
-                    <Trash2 size={15} color={colors.error} />
-                    <Text style={styles.delText}>Delete</Text>
+                  <Pressable onPress={() => confirmDelete(item)} accessibilityRole="button" accessibilityLabel="Delete report" style={styles.delBtn}>
+                    <Trash2 size={19} color={colors.error} />
+                    
                   </Pressable>
                 </View>
               </Card>
@@ -177,34 +177,15 @@ const styles = StyleSheet.create({
   date: { ...typography.micro, color: colors.textSecondary, marginTop: 2 },
   badgeRow: { flexDirection: 'row', marginTop: spacing.xs + 2 },
   mlXs: { marginLeft: spacing.xs },
-  actions: {
+  actions: {justifyContent:'flex-end',
     flexDirection: 'row',
     borderTopWidth: 1,
     borderTopColor: colors.border,
     marginTop: spacing.md,
     paddingTop: spacing.sm,
   },
-  viewBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.softGreen,
-    paddingVertical: spacing.sm,
-    borderRadius: radii.md,
-    marginRight: spacing.xs,
-  },
-  viewText: { ...typography.captionBold, color: colors.primary, marginLeft: 6 },
-  delBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.errorBg,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radii.md,
-    marginLeft: spacing.xs,
-  },
+  viewBtn: {height:44,width:44,alignItems:'center',justifyContent:'center',backgroundColor:colors.softGreen,borderRadius:14,marginRight:8},
+  delBtn: {height:44,width:44,alignItems:'center',justifyContent:'center',backgroundColor:colors.errorBg,borderRadius:14},
   delText: { ...typography.captionBold, color: colors.error, marginLeft: 5 },
 });
 

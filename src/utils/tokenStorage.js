@@ -4,11 +4,17 @@ const AUTH_SERVICE_KEY = 'com.aerogreenfyp.auth.tokens';
 
 // Authentication tokens are persisted exclusively in Android Keystore / iOS Keychain,
 // never in unencrypted AsyncStorage.
-export async function saveAuthTokens({ accessToken, refreshToken, rememberMe = true }) {
+export async function saveAuthTokens({
+  accessToken,
+  refreshToken,
+  gardenOwner = null,
+  rememberMe = true,
+}) {
   const payload = JSON.stringify({
     accessToken,
     refreshToken,
     rememberMe,
+    gardenOwner,
     savedAt: Date.now(),
   });
   await Keychain.setGenericPassword('aerogreen_session', payload, {

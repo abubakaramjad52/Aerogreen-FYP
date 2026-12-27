@@ -106,3 +106,9 @@ app.include_router(gardens.router, prefix=prefix)
 
 from app.routers import bed_planner
 app.include_router(bed_planner.router, prefix=prefix)
+
+from app.routers import watering
+app.include_router(watering.router, prefix=prefix)
+
+from app.routers import growth
+app.include_router(growth.router, prefix=prefix)

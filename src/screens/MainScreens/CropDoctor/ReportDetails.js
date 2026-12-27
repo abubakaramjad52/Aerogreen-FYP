@@ -1,10 +1,11 @@
+import LeafReport from './LeafReport';
 import {feedback} from '../../../utils/feedback';
 import React, { useCallback, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { Trash2 } from 'lucide-react-native';
-import { Button } from '../../../components/common/Button';
+import { Pressable as PilotAction } from 'react-native';
 import { Card } from '../../../components/common/Card';
 import { ScreenHeader } from '../../../components/common/ScreenHeader';
 import { ErrorState, LoadingState } from '../../../components/common/StateViews';
@@ -66,7 +67,7 @@ export function ReportDetails({ navigation, route }) {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
         title="Saved Report Details"
-        subtitle={report ? formatDateShort(report.created_at) : 'PostgreSQL Record'}
+        subtitle={report ? formatDateShort(report.created_at) : 'Saved report'}
         onBack={() => navigation.goBack()}
         dark
       />
@@ -82,11 +83,11 @@ export function ReportDetails({ navigation, route }) {
               <Image
                 source={cropDoctorService.getPrivateImageSource(report.image_endpoint)}
                 style={styles.photo}
-                resizeMode="cover"
+                resizeMode="contain"
               />
             </View>
 
-            <DiagnosisResultCard report={report} />
+             {report.analysis_mode==='ml_model'?<LeafReport navigation={navigation} report={report}/>:<DiagnosisResultCard report={report}/>}
 
             {report.user_notes ? (
               <Card style={styles.card}>
@@ -95,6 +96,7 @@ export function ReportDetails({ navigation, route }) {
               </Card>
             ) : null}
 
+            {report.analysis_mode!=='ml_model'&&<>
             {(report.alternative_conditions || []).length > 0 ? (
               <Card style={styles.card}>
                 <Text style={styles.sectionTitle}>Alternative Possible Conditions</Text>
@@ -149,12 +151,11 @@ export function ReportDetails({ navigation, route }) {
               <Text style={styles.disclaimer}>{report.disclaimer}</Text>
             </Card>
 
-            <Button
-              title="Delete Report"
-              variant="danger"
-              onPress={handleDelete}
-              icon={<Trash2 size={16} color={colors.white} />}
-            />
+            </>}
+            <PilotAction accessibilityRole="button" accessibilityLabel="Delete report" onPress={handleDelete}
+             style={{alignSelf:'flex-end',width:44,height:44,alignItems:'center',justifyContent:'center',backgroundColor:colors.errorBg,borderRadius:14}}>
+              <Trash2 size={19} color={colors.error}/>
+            </PilotAction>
           </ScrollView>
         ) : null}
       </View>
