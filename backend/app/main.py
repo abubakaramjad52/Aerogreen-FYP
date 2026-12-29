@@ -1,3 +1,5 @@
+# AeroGreen FarmerDesk v1
+# AeroGreen Doctor4 integration
 from contextlib import asynccontextmanager
 import logging
 
@@ -36,7 +38,15 @@ async def lifespan(_app: FastAPI):
             seed_reference_data(db)
     except Exception as exc:
         logging.getLogger("aerogreen").warning("Startup seed skipped: %s", exc)
-    yield
+    import asyncio
+    from contextlib import suppress
+    job=asyncio.create_task(doctor4.worker())
+    try:
+        yield
+    finally:
+        job.cancel()
+        with suppress(asyncio.CancelledError):
+            await job
 
 
 app = FastAPI(
@@ -98,6 +108,8 @@ from app.routers import market
 app.include_router(market.router, prefix=prefix)
 
 from app.routers import admin_panel
+from app.routers import farmer_support
+app.include_router(farmer_support.router, prefix=prefix)
 app.include_router(admin_panel.router, prefix=prefix)
 app.include_router(admin_panel.presence, prefix=prefix)
 
@@ -112,3 +124,7 @@ app.include_router(watering.router, prefix=prefix)
 
 from app.routers import growth
 app.include_router(growth.router, prefix=prefix)
+
+from app.routers import doctor4
+app.include_router(doctor4.router,prefix=prefix)
+app.include_router(doctor4.staff,prefix=prefix)

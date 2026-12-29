@@ -1,3 +1,5 @@
+// AeroGreen Garden polish v1
+// AeroGreen Doctor4 integration
 import React, { useCallback, useState } from 'react';
 import {
   View,
@@ -151,21 +153,21 @@ export function Frame({ header, title, onBack, action, menu = false, children, s
       edges={menu ? ['top', 'left', 'right'] : ['top', 'left', 'right', 'bottom']}
       style={{ flex: 1, backgroundColor: c.background }}
     >
-      <View style={[s.row, { paddingHorizontal: 16, paddingVertical: 12 }]}>
+      <View style={[s.row, { paddingHorizontal: 16, paddingVertical: 12, backgroundColor: c.primary }]}>
         {header || <>
         <Tap
-          style={s.icon}
+          style={[s.icon,{backgroundColor:'rgba(255,255,255,0.16)'}]}
           disabled={disabled}
           accessibilityLabel={menu ? 'Open menu' : 'Back'}
           onPress={onBack}
         >
-          <Icon color={c.primary} size={21} />
+          <Icon color='white' size={21} />
         </Tap>
         <View style={{ flex: 1 }}>
-          <Text style={s.kicker}>AEROGREEN / HOME GARDENER</Text>
-          <Text style={s.heading}>{title}</Text>
+          <Text style={[s.kicker,{color:'white'}]}>AEROGREEN / HOME GARDENER</Text>
+          <Text style={[s.heading,{color:'white'}]}>{title}</Text>
         </View>
-        {action || <Leaf color={c.secondary} size={25} />}
+        {action || <Leaf color='white' size={25} />}
         </>}
       </View>
       <KeyboardAvoidingView
@@ -175,7 +177,7 @@ export function Frame({ header, title, onBack, action, menu = false, children, s
         <ScrollView
           ref={scrollRef} key={step}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ gap: 15, paddingHorizontal: 16, paddingBottom: 36 }}
+          contentContainerStyle={{ gap: 15, paddingHorizontal: 16, paddingTop: menu ? 16 : 0, paddingBottom: 36 }}
         >
           {children}
         </ScrollView>

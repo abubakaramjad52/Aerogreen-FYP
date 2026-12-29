@@ -1,3 +1,5 @@
+// AeroGreen Doctor4 integration
+import {CareScreen} from '../components/doctor4/Care';
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ROUTES } from '../constants/routes';
@@ -61,6 +63,7 @@ export function MainStack() {
         <Stack.Screen name="ProduceDetails" component={ProduceDetails} />}
       {role==='farmer' && <Stack.Screen name="SellProduce" component={SellProduce} />}
       {role==='admin' && <>
+        <Stack.Screen name="StaffCare4" component={CareScreen}/>
         <Stack.Screen name="StaffAccountForm" component={AccountForm}/>
         <Stack.Screen name="StaffAd" component={Ad}/>
         <Stack.Screen name="WriteNotice" component={WriteNotice}/>

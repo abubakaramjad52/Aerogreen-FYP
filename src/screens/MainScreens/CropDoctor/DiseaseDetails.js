@@ -1,3 +1,4 @@
+// AeroGreen Doctor4 integration
 import React from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -71,24 +72,11 @@ export function DiseaseDetails({ navigation, route }) {
         </Card>
 
         <Card style={styles.card}>
-          <Text style={styles.sectionTitle}>Recommended Next Steps</Text>
-          {(disease.recommended_next_steps || []).map((r, i) => (
-            <Text key={i} style={styles.bullet}>
-              {i + 1}. {r}
-            </Text>
-          ))}
-        </Card>
-
-        <Card style={styles.card}>
-          <Text style={styles.sectionTitle}>Preventive Practices</Text>
-          {(disease.preventive_guidance || []).map((p, i) => (
-            <Text key={i} style={styles.bullet}>
-              • {p}
-            </Text>
-          ))}
-          <Text style={styles.source}>Reference: {disease.reference_source}</Text>
-        </Card>
-      </ScrollView>
+          <Text style={styles.sectionTitle}>Care by crop</Text>
+    <Text style={styles.desc}>Check current guidance and its source for your crop.</Text>
+    <Text accessibilityRole="button" onPress={()=>navigation.navigate('DoctorLibrary4')} style={{color:'#104B36',fontWeight:'700',paddingVertical:14}}>Open care library  ›</Text>
+    </Card>
+    </ScrollView>
     </SafeAreaView>
   );
 }

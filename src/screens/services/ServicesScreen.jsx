@@ -1,3 +1,4 @@
+// AeroGreen AdminMarket 01
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -35,7 +36,7 @@ const SERVICES = [
     desc: 'Draw parcels, calculate PostGIS metrics, detect built-up cover, and evaluate crop suitability.',
     status: 'Available',
     icon: Compass,
-    action: nav => nav.navigate(ROUTES.MAP_TAB),
+    action: nav => nav.getParent().navigate(ROUTES.MAIN_TABS, {screen: ROUTES.MAP_TAB}),
   },
   {
     id: 'weather_forecast',
@@ -43,7 +44,7 @@ const SERVICES = [
     desc: 'Live 7-day agricultural weather outlook powered by Open-Meteo (CC-BY-4.0).',
     status: 'Available',
     icon: CloudSun,
-    action: nav => nav.navigate(ROUTES.HOME_TAB, { screen: ROUTES.WEATHER }),
+    action: nav => nav.getParent().navigate(ROUTES.MAIN_TABS, {screen: ROUTES.HOME_TAB, params: { screen: ROUTES.WEATHER }}),
   },
   {
     id: 'soil_assessment',
@@ -51,7 +52,7 @@ const SERVICES = [
     desc: 'Modelled soil pH, USDA texture, sand/clay/silt, and organic carbon via ISRIC SoilGrids.',
     status: 'Available',
     icon: Sprout,
-    action: nav => nav.navigate(ROUTES.MAP_TAB),
+    action: nav => nav.getParent().navigate(ROUTES.MAIN_TABS, {screen: ROUTES.MAP_TAB}),
   },
   {
     id: 'crop_planning',
@@ -59,7 +60,7 @@ const SERVICES = [
     desc: 'Track sowing dates, expected harvest windows, and Pakistani crop requirement thresholds.',
     status: 'Available',
     icon: Calendar,
-    action: nav => nav.navigate(ROUTES.FIELDS_TAB, { screen: ROUTES.ADD_SEASON }),
+    action: nav => nav.getParent().navigate(ROUTES.MAIN_TABS, {screen: ROUTES.FIELDS_TAB, params: { screen: ROUTES.ADD_SEASON }}),
   },
   {
     id: 'farm_operations',
@@ -67,7 +68,7 @@ const SERVICES = [
     desc: 'Schedule and manage irrigation, fertilization, scouting, and harvesting operations.',
     status: 'Available',
     icon: CheckSquare,
-    action: nav => nav.navigate(ROUTES.TASKS_TAB),
+    action: nav => nav.getParent().navigate(ROUTES.MAIN_TABS, {screen: ROUTES.TASKS_TAB}),
   },
   {
     id: 'crop_monitoring',
@@ -75,7 +76,7 @@ const SERVICES = [
     desc: 'Satellite Sentinel-2 NDVI/NDRE canopy stress monitoring over mapped parcels.',
     status: 'Pending Integration',
     icon: Leaf,
-    action: nav => nav.navigate(ROUTES.HOME_TAB, { screen: ROUTES.CROP_HEALTH }),
+    action: nav => nav.getParent().navigate(ROUTES.MAIN_TABS, {screen: ROUTES.HOME_TAB, params: { screen: ROUTES.CROP_HEALTH }}),
   },
   {
     id: 'irrigation_advisory',
@@ -91,7 +92,7 @@ const SERVICES = [
     desc: 'Sell my crop, edit offers and mark produce as sold.',
     status: 'Available',
     icon: ShoppingBag,
-    action: nav => nav.navigate('SmartMarket'),
+    action: nav => nav.getParent().navigate(ROUTES.MAIN_TABS, {screen: 'FarmerMarketTab'}),
   },
   {
     id: 'machinery',

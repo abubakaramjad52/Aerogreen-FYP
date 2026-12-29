@@ -1,3 +1,6 @@
+// AeroGreen AdminMarket 01
+import {getInitials} from '../../utils/formatters';
+import {Home,Users,Store,Bell,User,Settings,Globe,HelpCircle,Leaf,CloudSun,Bookmark,MapPin,ScanLine,ChevronRight,LogOut,Megaphone} from 'lucide-react-native';
 import {feedback} from '../../utils/feedback';
 import React, {useEffect,useState} from 'react';
 import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
@@ -91,21 +94,32 @@ export function RoleMenu({navigation}) {
     [ROUTES.NOTIFICATIONS,'Notifications'],[ROUTES.SETTINGS,'Settings'],
     [ROUTES.LANGUAGE_SELECTION,'Language'],[ROUTES.HELP_STACK,'Help']];
   return (
-    <SafeAreaView style={s.page}>
-      <ScrollView contentContainerStyle={s.body}>
-        <Text style={s.title}>{user.full_name}</Text>
-        <Text style={s.text}>{roleNames[role]||'Account'}</Text>
-        {items.map(([route,title])=><Pressable key={title} accessibilityRole="button" style={s.line} onPress={()=>{
+    <SafeAreaView style={drawer.safe}>
+      <View style={drawer.header}>
+        <View style={drawer.avatar}><Text style={drawer.initials}>{getInitials(user.full_name || 'A')}</Text></View>
+        <View style={{flex:1,gap:4}}>
+          <Text numberOfLines={2} style={drawer.name}>{user.full_name}</Text>
+          <Text style={drawer.role}>{roleNames[role]||'Account'}</Text>
+        </View>
+      </View>
+      <ScrollView style={{flex:1}} contentContainerStyle={drawer.body} showsVerticalScrollIndicator={false}>
+        {items.map(([route,title])=><Pressable key={title} accessibilityRole="button" style={({pressed})=>[drawer.item,pressed&&drawer.pressed]} onPress={()=>{
           navigation.closeDrawer();
           if(menu?.some(([tab])=>tab===route)) {
             navigation.navigate(ROUTES.MAIN_TABS,{screen:route});
           } else if(route) navigation.getParent().navigate(route);
-        }}><Text style={s.title}>{title}</Text></Pressable>)}
-        <Button title="Log out" variant="outline" onPress={()=>feedback.confirm('Log out?','Are you sure you want to log out of AeroGreen?',[
+        }}>
+            <View style={drawer.icon}><DrawerIcon title={title}/></View>
+            <Text style={drawer.title}>{title}</Text>
+            <ChevronRight size={15} color="#729480"/>
+          </Pressable>)}
+        </ScrollView>
+      <View style={drawer.footer}>
+        <Button icon={<LogOut size={18} color="#973B33"/>} style={drawer.logout} textStyle={drawer.exit} title="Log out" variant="outline" onPress={()=>feedback.confirm('Log out?','Are you sure you want to log out of AeroGreen?',[
           {text:'Cancel',style:'cancel'},
           {text:'Log out',onPress:()=>logout()},
         ])}/>
-      </ScrollView>
+      </View>
     </SafeAreaView>
   );
 }
@@ -121,4 +135,28 @@ const s=StyleSheet.create({
   text:{color:colors.textPrimary,lineHeight:21},
   line:{borderTopWidth:1,borderColor:colors.border,paddingTop:13,minHeight:46,gap:4},
   input:{borderWidth:1,borderColor:colors.border,borderRadius:12,padding:12,color:colors.textPrimary},
+});
+
+function DrawerIcon({title}){
+  const Icon=({'Dashboard':Home,'Home':Home,'Manage users':Users,'Marketplace':Store,
+    'Announcements':Megaphone,'My profile':User,'Settings':Settings,'Notifications':Bell,
+    'Language':Globe,'Help':HelpCircle,'Crop Doctor':ScanLine,'Weather':CloudSun,
+    'Saved crops':Bookmark,'Mandi coverage':MapPin})[title] || Leaf;
+  return <Icon size={18} color={colors.primary}/>;
+}
+const drawer=StyleSheet.create({
+ safe:{flex:1,backgroundColor:'#EDF7EE'},
+ header:{backgroundColor:colors.primary,paddingHorizontal:18,paddingVertical:24,flexDirection:'row',alignItems:'center',gap:12},
+ avatar:{width:48,height:48,borderRadius:24,alignItems:'center',justifyContent:'center',backgroundColor:'#DAF0DB'},
+ initials:{color:colors.primary,fontSize:18,fontWeight:'800'},
+ name:{color:'white',fontSize:18,fontWeight:'700'},
+ role:{color:'#D1EBD6',fontSize:13,fontWeight:'500'},
+ body:{padding:14,gap:4},
+ item:{minHeight:48,paddingVertical:5,paddingHorizontal:9,flexDirection:'row',alignItems:'center',gap:12,borderRadius:14},
+ pressed:{backgroundColor:'#D9EDDB'},
+ icon:{width:34,height:34,alignItems:'center',justifyContent:'center',borderRadius:11,backgroundColor:'white'},
+ title:{fontSize:15,fontWeight:'600',color:'#173D2D',flex:1},
+ footer:{padding:16,borderTopWidth:1,borderColor:'#D3E7D7'},
+ logout:{minHeight:46,flexDirection:'row',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'#EACDC8',backgroundColor:'#FFF9F7',borderRadius:14,gap:9},
+ exit:{fontSize:15,fontWeight:'700',color:'#973B33'}
 });

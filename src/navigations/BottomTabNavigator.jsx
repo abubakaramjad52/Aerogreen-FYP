@@ -1,29 +1,31 @@
+// AeroGreen FarmerDesk v1
+// AeroGreen AdminMarket 01
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CheckSquare, Home, Layers, MapPin, Wrench } from 'lucide-react-native';
+import { CheckSquare, Home, Layers, MapPin, ShoppingBag } from 'lucide-react-native';
 import { ROUTES } from '../constants/routes';
 import { useLanguage } from '../context/LanguageContext';
 import { colors, radii, shadows, spacing, typography } from '../theme';
 import FieldsStack from './FieldsStack';
 import HomeStack from './HomeStack';
 import MapStack from './MapStack';
-import ServicesStack from './ServicesStack';
+import MarketScreen from '../screens/market/MarketScreen';
 import TasksStack from './TasksStack';
 
 const Tab = createBottomTabNavigator();
 
 function CustomTabBar({ state, navigation }) {
   const insets = useSafeAreaInsets();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const tabMeta = {
     [ROUTES.HOME_TAB]: { label: t('tabs.home'), icon: Home },
     [ROUTES.FIELDS_TAB]: { label: t('tabs.fields'), icon: Layers },
     [ROUTES.MAP_TAB]: { label: t('tabs.map'), icon: MapPin, isCenter: true },
     [ROUTES.TASKS_TAB]: { label: t('tabs.tasks'), icon: CheckSquare },
-    [ROUTES.SERVICES_TAB]: { label: t('tabs.services'), icon: Wrench },
+    FarmerMarketTab: { label: language === 'ur' ? 'مارکیٹ' : 'Market', icon: ShoppingBag },
   };
 
   return (
@@ -99,7 +101,7 @@ export function BottomTabNavigator() {
       <Tab.Screen name={ROUTES.FIELDS_TAB} component={FieldsStack} />
       <Tab.Screen name={ROUTES.MAP_TAB} component={MapStack} />
       <Tab.Screen name={ROUTES.TASKS_TAB} component={TasksStack} />
-      <Tab.Screen name={ROUTES.SERVICES_TAB} component={ServicesStack} />
+      <Tab.Screen name="FarmerMarketTab" component={MarketScreen} options={{lazy:true}} />
     </Tab.Navigator>
   );
 }

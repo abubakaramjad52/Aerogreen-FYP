@@ -1,3 +1,5 @@
+// AeroGreen AdminMarket 01
+import ServicesStack from './ServicesStack';
 import Presence from '../screens/admin/Presence';
 import { GardenerTabs, BuyerTabs, AdminTabs } from './RoleTabs';
 import React from 'react';
@@ -27,6 +29,7 @@ export function MainDrawer({navigation}) {
         swipeEdgeWidth: 36,
       }}>
       <Drawer.Screen name={ROUTES.MAIN_TABS} component={tabs[role] || RoleDashboard} />
+      {farmer && <Drawer.Screen name={ROUTES.SERVICES_TAB} component={ServicesStack}/>}
     </Drawer.Navigator>
     <Presence key={user?.id} navigation={navigation}/>
     </>

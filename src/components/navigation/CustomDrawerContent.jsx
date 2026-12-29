@@ -1,3 +1,5 @@
+// AeroGreen FarmerDesk v1
+// AeroGreen AdminMarket 01
 import {feedback} from '../../utils/feedback';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -5,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Bell,
   Calendar,
-  CheckSquare,
+  CheckSquare, ChevronRight, ShoppingBag,
   CloudSun,
   Compass,
   Globe,
@@ -24,7 +26,7 @@ import {
   User,
   Wrench,
 } from 'lucide-react-native';
-import { BrandLogo } from '../common/BrandLogo';
+
 import { ROUTES } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
 import { colors, radii, spacing, typography } from '../../theme';
@@ -72,6 +74,7 @@ export function CustomDrawerContent({ navigation }) {
         { label: 'AI Crop Doctor', icon: ScanLine, onPress: () => goToMainStack(ROUTES.CROP_DOCTOR_STACK) },
         { label: 'Location-Based Suitability', icon: MapPin, onPress: () => goToTab(ROUTES.MAP_TAB, ROUTES.MAP_SCREEN) },
         { label: 'Kitchen Gardening', icon: Sprout, onPress: () => goToMainStack(ROUTES.KITCHEN_GARDENING) },
+        { label: 'Smart Market', icon: ShoppingBag, onPress: () => { navigation.closeDrawer(); navigation.navigate(ROUTES.MAIN_TABS,{screen:'FarmerMarketTab'}); } },
         { label: 'Mandi Rates', icon: Store, onPress: () => goToMainStack(ROUTES.MANDI_RATES) },
       ],
     },
@@ -81,7 +84,7 @@ export function CustomDrawerContent({ navigation }) {
         { label: 'My AgriEstate (Saved Fields)', icon: Layers, onPress: () => goToTab(ROUTES.FIELDS_TAB, ROUTES.MY_FIELDS) },
         { label: 'Crop Seasons', icon: Calendar, onPress: () => goToTab(ROUTES.FIELDS_TAB, ROUTES.ADD_SEASON) },
         { label: 'My Tasks', icon: CheckSquare, onPress: () => goToTab(ROUTES.TASKS_TAB, ROUTES.TASKS) },
-        { label: 'Agricultural Services', icon: Wrench, onPress: () => goToTab(ROUTES.SERVICES_TAB, ROUTES.SERVICES) },
+        { label: 'Agricultural Services', icon: Wrench, onPress: () => { navigation.closeDrawer(); navigation.navigate(ROUTES.SERVICES_TAB, {screen: ROUTES.SERVICES}); } },
         { label: 'Land Analysis', icon: Compass, onPress: () => goToTab(ROUTES.MAP_TAB, ROUTES.LAND_ANALYSIS) },
         { label: 'Crop Suitability', icon: Sprout, onPress: () => goToTab(ROUTES.MAP_TAB, ROUTES.CROP_SUITABILITY) },
         { label: 'Weather Forecast', icon: CloudSun, onPress: () => goToTab(ROUTES.HOME_TAB, ROUTES.WEATHER) },
@@ -105,18 +108,16 @@ export function CustomDrawerContent({ navigation }) {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={styles.header}>
-        <BrandLogo size={34} light />
+
         <View style={styles.userCard}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{getInitials(user?.full_name)}</Text>
           </View>
           <View style={styles.userInfo}>
-            <Text style={styles.userName} numberOfLines={1}>
+            <Text style={styles.userName} numberOfLines={2}>
               {user?.full_name || 'Farmer'}
             </Text>
-            <Text style={styles.userContact} numberOfLines={1}>
-              {user?.email || user?.phone || ''}
-            </Text>
+
             <View style={styles.rolePill}>
               <Text style={styles.roleText}>{roleLabel}</Text>
             </View>
@@ -138,7 +139,7 @@ export function CustomDrawerContent({ navigation }) {
                   <View style={styles.itemIconWrap}>
                     <Icon size={17} color={colors.primary} />
                   </View>
-                  <Text style={styles.itemLabel}>{item.label}</Text>
+                  <Text style={styles.itemLabel}>{item.label}</Text><ChevronRight size={16} color='#628273'/>
                 </Pressable>
               );
             })}
@@ -150,7 +151,7 @@ export function CustomDrawerContent({ navigation }) {
         <Pressable
           onPress={confirmLogout}
           style={({ pressed }) => [styles.logoutBtn, pressed && styles.logoutPressed]}>
-          <LogOut size={18} color={colors.error} />
+          <LogOut size={18} color="#973B33" />
           <Text style={styles.logoutLabel}>Log Out</Text>
         </Pressable>
       </View>
@@ -159,9 +160,9 @@ export function CustomDrawerContent({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.surface },
+  safe: { flex: 1, backgroundColor: '#EDF7EE' },
   header: {
-    backgroundColor: colors.deepPine,
+    backgroundColor: colors.primary,
     padding: spacing.lg,
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(168,197,160,0.2)',
@@ -172,32 +173,32 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.09)',
     borderRadius: radii.lg,
     padding: spacing.md,
-    marginTop: spacing.md,
+
   },
   avatar: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: colors.secondary,
+    backgroundColor: '#DAF1DF',
     borderWidth: 2,
     borderColor: colors.sage,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: spacing.md,
   },
-  avatarText: { ...typography.subtitle, color: colors.white },
+  avatarText: { ...typography.subtitle, color: '#104B36' },
   userInfo: { flex: 1 },
   userName: { ...typography.subtitle, color: colors.white },
   userContact: { ...typography.micro, color: colors.sage, marginTop: 2 },
   rolePill: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(217,154,53,0.24)',
+    backgroundColor: 'rgba(210,245,214,0.16)',
     borderRadius: radii.round,
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
     marginTop: 5,
   },
-  roleText: { fontSize: 10, fontWeight: '700', color: '#F3C978', letterSpacing: 0.6 },
+  roleText: { fontSize: 10, fontWeight: '700', color: '#D1EBD6', letterSpacing: 0.6 },
   list: { flex: 1, paddingVertical: spacing.sm },
   sectionBlock: { marginBottom: spacing.sm },
   sectionHeader: {
@@ -221,11 +222,11 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: radii.sm,
-    backgroundColor: colors.background,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  itemLabel: { ...typography.bodyMedium, color: colors.textPrimary, marginLeft: spacing.md },
+  itemLabel: { flex:1, ...typography.bodyMedium, color: colors.textPrimary, marginLeft: spacing.md },
   footer: {
     borderTopWidth: 1,
     borderTopColor: colors.border,
@@ -235,12 +236,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.errorBg,
+    minHeight: 46, borderWidth: 1, borderColor: '#EACDC8', backgroundColor: '#FFF9F7',
     borderRadius: radii.md,
     paddingVertical: spacing.sm + 3,
   },
   logoutPressed: { opacity: 0.8 },
-  logoutLabel: { ...typography.subtitle, color: colors.error, marginLeft: spacing.sm },
+  logoutLabel: { ...typography.subtitle, color: '#973B33', marginLeft: spacing.sm },
 });
 
 export default CustomDrawerContent;

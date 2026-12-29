@@ -1,3 +1,6 @@
+// AeroGreen FarmerDesk v1
+// AeroGreen Doctor4 integration
+import {Menu as FarmerDeskMenu} from 'lucide-react-native';
 import {colors} from '../../theme';
 import React from 'react';
 import {
@@ -20,22 +23,22 @@ export const green = colors.primary,
   muted = '#506456';
 export const photo = (data) => ({ uri: 'data:image/jpeg;base64,' + data });
 export const price = (n) => 'Rs. ' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
-export function Page({ title, navigation, children, farmer = false }) {
+export function Page({ menu = false,  title, navigation, children, farmer = false }) {
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-      <View style={[s.row, { padding: 14 }]}>
-        <Tap accessibilityLabel="Go back" style={s.icon} onPress={() => navigation.goBack()}>
-          <ArrowLeft color={blue} size={22} />
+    <SafeAreaView edges={menu ? ['top','left','right'] : undefined} style={[{ flex: 1, backgroundColor: colors.background }, {backgroundColor:'#004D37'}]}>
+      <View style={[[s.row, { padding: 14, backgroundColor:"#104B36" }], {backgroundColor:'#004D37'}]}>
+        <Tap accessibilityLabel={menu ? 'Open menu' : "Go back"} style={[[s.icon,{backgroundColor:'rgba(255,255,255,0.16)'}], {backgroundColor:'rgba(255,255,255,0.16)'}]} onPress={menu ? () => navigation.getParent()?.openDrawer() : (() => navigation.goBack())}>
+          {menu ? <FarmerDeskMenu color='white' size={22}/> : <ArrowLeft color='white' size={22}/>}
         </Tap>
         <View style={s.flex}>
-          <Text style={s.tag}>AEROGREEN / SMART MARKET</Text>
-          <Text style={s.heading}>{title}</Text>
+          <Text style={[[s.tag,{color:'white'}], {color:'white'}]}>AEROGREEN / SMART MARKET</Text>
+          <Text style={[[s.heading,{color:'white'}], {color:'white'}]}>{title}</Text>
         </View>
       </View>
-      <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={[s.flex, {backgroundColor:'#F5F8F5'}]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 42, gap: 14 }}
+          contentContainerStyle={[{ paddingHorizontal: 16, paddingBottom: 42, gap: 14 }, {paddingTop:16}]}
         >
           {children}
         </ScrollView>

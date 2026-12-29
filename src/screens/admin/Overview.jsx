@@ -1,3 +1,5 @@
+// AeroGreen Doctor4 integration
+
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Users, Store, Bell, Leaf } from 'lucide-react-native';
@@ -9,6 +11,7 @@ export default function Overview({ navigation: nav }) {
     d = feed.data;
   return (
     <Page nav={nav} feed={feed} title="Overview">
+      <Button label="Disease advisories" light onPress={()=>nav.navigate('StaffCare4')}/>
       {d && (
         <>
           <Tap onPress={() => nav.navigate('StaffUsers')} style={s.hero}>

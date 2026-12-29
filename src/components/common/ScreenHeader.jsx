@@ -1,3 +1,4 @@
+// AeroGreen Doctor4 integration
 import React from 'react';
 import { Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { ArrowLeft, Menu } from 'lucide-react-native';
@@ -9,8 +10,9 @@ export function ScreenHeader({
   onBack = null,
   onMenu = null,
   rightElement = null,
-  dark = false,
+  dark: originalDark = false,
 }) {
+  const dark = true;
   const iconColor = dark ? colors.white : colors.primary;
 
   return (
@@ -40,7 +42,7 @@ export function ScreenHeader({
           ) : null}
         </View>
       </View>
-      {rightElement ? <View style={styles.right}>{rightElement}</View> : null}
+      {rightElement ? <View style={[styles.right,!originalDark&&{backgroundColor:colors.softGreen,borderRadius:15}]}>{rightElement}</View> : null}
     </View>
   );
 }

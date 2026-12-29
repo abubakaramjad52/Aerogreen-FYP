@@ -1,3 +1,4 @@
+// AeroGreen Doctor4 integration
 import {colors} from '../../theme';
 import React from 'react';
 import {ImageBackground, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
@@ -19,16 +20,16 @@ export function Page({theme, label, title, navigation, children}) {
   const first=user?.full_name?.trim().split(/\s+/)[0];
   return (
     <SafeAreaView edges={['top','left','right']} style={[s.fill,{backgroundColor:theme.bg}]}>
-      <View style={[s.row,{paddingHorizontal:16,paddingVertical:12}]}>
-        <Tap accessibilityLabel="Open menu" style={s.circle} onPress={()=>navigation.getParent().openDrawer()}>
-          <Menu size={21} color={theme.ink}/>
+      <View style={[s.row,{paddingHorizontal:16,paddingVertical:12,backgroundColor:"#104B36"}]}>
+        <Tap accessibilityLabel="Open menu" style={[s.circle,{backgroundColor:'rgba(255,255,255,0.16)'}]} onPress={()=>navigation.getParent().openDrawer()}>
+          <Menu size={21} color='white'/>
         </Tap>
         <View style={s.fill}>
-          <Text style={[s.tag,{color:theme.ink}]}>{label}</Text>
-          <Text style={s.heading} numberOfLines={1}>{title || (first ? 'Hello, '+first : 'Welcome')}</Text>
+          <Text style={[s.tag,{color:'#D8F0D6'}]}>{label}</Text>
+          <Text style={[s.heading,{color:'white'}]} numberOfLines={1}>{title || (first ? 'Hello, '+first : 'Welcome')}</Text>
         </View>
-        <Tap accessibilityLabel="Notifications" style={s.circle} onPress={()=>navigation.navigate(ROUTES.NOTIFICATIONS)}>
-          <Bell size={20} color={theme.ink}/>
+        <Tap accessibilityLabel="Notifications" style={[s.circle,{backgroundColor:'rgba(255,255,255,0.16)'}]} onPress={()=>navigation.navigate(ROUTES.NOTIFICATIONS)}>
+          <Bell size={20} color='white'/>
         </Tap>
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}

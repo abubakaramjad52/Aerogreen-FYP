@@ -1,3 +1,5 @@
+// AeroGreen Doctor4 integration
+import {CareScreen} from '../components/doctor4/Care';
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ROUTES } from '../constants/routes';
@@ -23,6 +25,8 @@ export function CropDoctorStack() {
       <Stack.Screen name={ROUTES.CROP_DOCTOR_DEFICIENCY} component={DeficiencyDetails} />
       <Stack.Screen name={ROUTES.CROP_DOCTOR_HISTORY} component={ScanHistory} />
       <Stack.Screen name={ROUTES.CROP_DOCTOR_REPORT_DETAILS} component={ReportDetails} />
+    <Stack.Screen name="DoctorPlans4" component={CareScreen}/>
+      <Stack.Screen name="DoctorLibrary4" component={CareScreen}/>
     </Stack.Navigator>
   );
 }

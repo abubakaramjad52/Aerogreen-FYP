@@ -1,3 +1,7 @@
+// AeroGreen FarmerDesk v1
+// AeroGreen Doctor4 integration
+import {ShareOptions} from '../../components/SupportDesk';
+import Identity from '../../components/doctor4/Identity';
 import {currentRole, roleNames} from '../../constants/accountTypes';
 import React, { useCallback } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -36,22 +40,7 @@ export function ProfileScreen({ navigation }) {
     <SafeAreaView style={styles.safe}>
       <ScreenHeader title="My Profile" onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Card style={styles.heroCard}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{getInitials(user?.full_name)}</Text>
-          </View>
-          <Text style={styles.name}>{user?.full_name || 'Account'}</Text>
-          <View style={styles.badgeRow}>
-            <StatusBadge label={(roleNames[currentRole(user)] || 'Account').toUpperCase()} tone="success" />
-            <StatusBadge
-              label={user?.is_verified ? 'Verified Account' : 'Unverified'}
-              tone={user?.is_verified ? 'info' : 'warning'}
-              style={styles.badgeSpace}
-            />
-          </View>
-          <Text style={styles.memberSince}>Member since {formatDateShort(user?.created_at)}</Text>
-        </Card>
-
+        <Identity user={user} navigation={navigation}/>{!user?.roles?.includes("admin")&&<ShareOptions/>}
         <Card style={styles.card}>
           <Text style={styles.sectionTitle}>Contact & Location</Text>
           <View style={styles.infoRow}>
@@ -102,17 +91,7 @@ export function ProfileScreen({ navigation }) {
           </View>
         </Card>}
 
-        <Button
-          title="Edit Profile"
-          onPress={() => navigation.navigate(ROUTES.EDIT_PROFILE)}
-        />
-        <Button
-          title="Application Settings"
-          variant="outline"
-          onPress={() => navigation.navigate(ROUTES.SETTINGS)}
-          style={styles.mtMd}
-        />
-      </ScrollView>
+        </ScrollView>
     </SafeAreaView>
   );
 }

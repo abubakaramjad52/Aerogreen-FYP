@@ -1,3 +1,4 @@
+# AeroGreen Hybrid5E 01
 import json
 from pathlib import Path
 import uuid
@@ -84,13 +85,27 @@ def _serialize_report(report: CropDoctorReport) -> CropDoctorReportResponse:
     )
 
 
+# AeroGreen B0 opt-in v1
+from app.services import ag_b0_3d1f8d
+
+from app.services import ag_hybrid5e as hybrid5e
+
+@router.get("/candidate-status")
+def candidate_status(current_user: User = Depends(get_current_user)):
+    active = ag_b0_3d1f8d.enabled(get_settings().is_production)
+    return {"hybrid": hybrid5e.enabled(get_settings()), "enabled": active, "crops": ag_b0_3d1f8d.crops() if active else []}
+
+
 @router.post("/analyze", response_model=CropDoctorReportResponse, status_code=status.HTTP_201_CREATED)
 async def analyze_plant_image(
     image: UploadFile = File(...),
     plant_type: str | None = Form(default=None),
     affected_part: str | None = Form(default=None),
     symptom_description: str | None = Form(default=None),
+    model: str = Form(default="pilot"),
     demo_scenario: str | None = Form(default=None),
+    engine: str = Form("pilot"),
+    single_leaf: bool = Form(False),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -100,6 +115,23 @@ async def analyze_plant_image(
             detail=f"Invalid affected_part. Allowed values: {', '.join(sorted(VALID_AFFECTED_PARTS))}.",
         )
 
+    if model not in ("pilot", "candidate_01"):
+        raise HTTPException(422, "Unknown model selection.")
+    candidate = model == "candidate_01"
+    if candidate:
+        from app.services import leaf_candidate
+
+        settings = get_settings()
+        if settings.app_env.lower() not in ("development", "test") or not settings.leaf_candidate_archive:
+            raise HTTPException(403, "Experimental candidate is disabled.")
+        if demo_scenario or (affected_part or "").strip() != "Leaf" or (plant_type or "").strip() not in leaf_candidate.CROPS:
+            raise HTTPException(422, "Confirm a listed crop and Leaf without a demo scenario.")
+
+    if engine == "hybrid5e":
+        hybrid5e.validate(get_settings(), plant_type, affected_part, single_leaf, demo_scenario)
+    else:
+        ag_b0_3d1f8d.validate_request(get_settings().is_production, engine, demo_scenario,
+                                    affected_part, plant_type, single_leaf)
     image_meta = await validate_and_store_plant_image(image)
     from app.services import leaf_pilot
     from starlette.concurrency import run_in_threadpool
@@ -108,12 +140,25 @@ async def analyze_plant_image(
     mode="demonstration" if demo else "ml_model"
     resolved_key=explicit if demo else None
     try:
-        if demo:
+        if candidate:
+            diagnosis = await run_in_threadpool(
+                leaf_candidate.predict, image_meta["storage_path"], plant_type.strip(),
+                settings.leaf_candidate_archive,
+            )
+            disclaimer = leaf_candidate.DISCLAIMER
+        elif demo:
             catalog=_load_demo_catalog()
             diagnosis=dict(catalog["scenarios"][resolved_key])
             diagnosis["analysis_method"]="Reference example only"
             diagnosis["model_version"]="demo-engine-v1.0"
             disclaimer=catalog["disclaimer"]
+        elif engine == "hybrid5e":
+            diagnosis = await run_in_threadpool(hybrid5e.predict, image_meta["storage_path"], plant_type)
+            disclaimer = hybrid5e.NOTICE
+        elif engine == "b0":
+            diagnosis = await run_in_threadpool(ag_b0_3d1f8d.predict, image_meta["storage_path"], plant_type)
+            plant_type = diagnosis.pop("plant")
+            disclaimer = ag_b0_3d1f8d.NOTICE
         else:
             if not leaf_pilot.MODEL.is_file():
                 raise HTTPException(503,"Test model missing. Install leaf-pilot.json first.")
@@ -124,6 +169,8 @@ async def analyze_plant_image(
         raise
     except Exception as exc:
         delete_private_image(image_meta["storage_key"])
+        if candidate:
+            raise HTTPException(503, "Candidate unavailable. Check archive and PyTorch runtime. No report saved.") from exc
         raise HTTPException(503,"Could not read the test model or image. No report saved.") from exc
 
     clean_part = affected_part.strip() if affected_part and affected_part.strip() else None

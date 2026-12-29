@@ -1,3 +1,5 @@
+// AeroGreen Hybrid5E 01
+// AeroGreen B0 opt-in v1
 import {feedback} from '../../../utils/feedback';
 import React, { useCallback, useState } from 'react';
 import {
@@ -125,7 +127,7 @@ export function ScanHistory({ navigation }) {
                     </Text>
                     <View style={styles.badgeRow}>
                       <StatusBadge
-                        label={item.analysis_mode === 'demonstration' ? 'Demo Mode' : 'Test model'}
+                        label={item.analysis_mode === 'demonstration' ? 'Demo Mode' : (item.model_version?.startsWith('hybrid-5e-') ? 'Hybrid test' : item.model_version?.startsWith('b0-test-')?'B0 test':'Pilot')}
                         tone={item.analysis_mode === 'demonstration' ? 'warning' : 'success'}
                       />
                       {item.is_saved ? (

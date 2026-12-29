@@ -1,3 +1,4 @@
+// AeroGreen FarmerDesk v1
 import {feedback} from '../../utils/feedback';
 import React, { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
@@ -7,6 +8,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useLocation } from '../../hooks/useLocation';
 import { market } from '../../services/marketService';
 import { extractApiError } from '../../utils/formatters';
+import {SalesBar,Offer} from './SalesBar';
 import { Btn, Input, ListingCard, Page, State, s, blue } from './UI';
 
 const empty = {};
@@ -132,6 +134,7 @@ export default function MarketScreen({ navigation, route }) {
     admin = role === 'admin';
   const [params, set] = useState(route.params?.saved ? { saved: true } : empty);
   const { result, error, refresh } = useFeed(own ? 'mine' : admin ? 'reports' : 'listings', params);
+  const RowCard=own?Offer:ListingCard;
   const offset = params.offset || 0;
   const move = (n) => set({ ...params, offset: n });
   async function review(item, remove) {
@@ -146,7 +149,7 @@ export default function MarketScreen({ navigation, route }) {
   }
   return (
     <Page
-      farmer={own}
+      farmer={own} menu={route.name==='FarmerMarketTab'}
       title={
         own
           ? 'My listings'
@@ -159,7 +162,7 @@ export default function MarketScreen({ navigation, route }) {
       navigation={navigation}
     >
       {own ? (
-        <Btn label="+  Sell my crop" onPress={() => navigation.navigate('SellProduce')} />
+        <SalesBar sell={()=>navigation.navigate('SellProduce')} refresh={refresh} page={1+offset/12}/>
       ) : admin ? (
         <Text style={s.text}>Review buyer reports. Removal hides the entire listing.</Text>
       ) : (
@@ -179,12 +182,12 @@ export default function MarketScreen({ navigation, route }) {
           <Filters apply={(p) => set({ ...p, saved: !!params.saved })} />
         </>
       )}
-      <View style={s.row}>
+      {!own && <View style={s.row}>
         <Text style={[s.title, s.flex]}>
           {params.lat != null ? 'Nearest first' : 'Latest first'} · {1 + offset / 12}
         </Text>
         <Btn label="Refresh" outline tone={blue} onPress={refresh} />
-      </View>
+      </View>}
       <State error={error} retry={refresh} loading={!result} />
       {result?.items.length === 0 && (
         <View style={s.card}>
@@ -220,7 +223,7 @@ export default function MarketScreen({ navigation, route }) {
             />
           </View>
         ) : (
-          <ListingCard
+          <RowCard
             key={item.id}
             item={item}
             onPress={() => navigation.navigate('ProduceDetails', { id: item.id })}

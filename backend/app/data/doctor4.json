@@ -1,0 +1,262 @@
+[
+  {
+    "code": "b0_0",
+    "crop": "Apple",
+    "title": "Apple scab",
+    "cause": "Venturia inaequalis",
+    "signs": "Olive patches on leaves or fruit",
+    "action": "Check fallen leaves and collect them after leaf drop.",
+    "prevent": "Choose scab-resistant trees for new plantings.",
+    "source": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/apple-scab"
+  },
+  {
+    "code": "b0_1",
+    "crop": "Apple",
+    "title": "Black rot",
+    "cause": "Fungal black rot (Botryosphaeria)",
+    "signs": "Round leaf spots with darker rims or rotting fruit",
+    "action": "Check branches for dead wood. Arrange careful pruning if confirmed.",
+    "prevent": "Clean pruning tools between cuts.",
+    "source": "https://yardandgarden.extension.iastate.edu/encyclopedia/frog-eye-black-rot-apples-and-pears"
+  },
+  {
+    "code": "b0_2",
+    "crop": "Apple",
+    "title": "Cedar apple rust",
+    "cause": "Gymnosporangium rust fungi",
+    "signs": "Yellow-orange spots on apple leaves",
+    "action": "Inspect nearby junipers and ask for confirmation before intervening.",
+    "prevent": "Choose resistant varieties when planting.",
+    "source": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/cedar-apple-rust"
+  },
+  {
+    "code": "b0_5",
+    "crop": "Cherry",
+    "title": "Cherry powdery mildew",
+    "cause": "Podosphaera species",
+    "signs": "White powder on young leaves or shoots",
+    "action": "Inspect young shoots and fruit for similar patches. Ask an orchard adviser to confirm.",
+    "prevent": "Monitor new growth regularly.",
+    "source": "https://ipm.ucanr.edu/agriculture/cherry/powdery-mildew/"
+  },
+  {
+    "code": "b0_7",
+    "crop": "Maize",
+    "title": "Gray leaf spot",
+    "cause": "Cercospora fungi",
+    "signs": "Rectangular gray or tan areas between veins",
+    "action": "Inspect lower leaves and note spread up the plant.",
+    "prevent": "Consider rotating away from maize and selecting resistant hybrids.",
+    "source": "https://cropprotectionnetwork.org/encyclopedia/gray-leaf-spot-of-corn"
+  },
+  {
+    "code": "b0_8",
+    "crop": "Maize",
+    "title": "Common rust",
+    "cause": "Puccinia sorghi",
+    "signs": "Rusty raised spots on both sides of leaves",
+    "action": "Inspect both leaf surfaces. Confirm the rust type before acting.",
+    "prevent": "Select resistant maize hybrids.",
+    "source": "https://cropprotectionnetwork.org/encyclopedia/common-rust-of-corn"
+  },
+  {
+    "code": "b0_9",
+    "crop": "Maize",
+    "title": "Northern corn leaf blight",
+    "cause": "Exserohilum turcicum",
+    "signs": "Long tapered areas of dead tissue",
+    "action": "Check several plants for long gray-green or tan marks.",
+    "prevent": "Choose locally resistant hybrids for future crops.",
+    "source": "https://cropprotectionnetwork.org/encyclopedia/northern-corn-leaf-blight-of-corn"
+  },
+  {
+    "code": "b0_11",
+    "crop": "Grape",
+    "title": "Black rot",
+    "cause": "Guignardia bidwellii",
+    "signs": "Round brown leaf spots or shrivelled dark berries",
+    "action": "Inspect the clusters and remove old mummified berries.",
+    "prevent": "Do not leave dried infected fruit on the vine.",
+    "source": "https://www.extension.umd.edu/resource/growing-grapes-home-garden"
+  },
+  {
+    "code": "b0_12",
+    "crop": "Grape",
+    "title": "Esca",
+    "cause": "Wood-infecting fungal complex",
+    "signs": "Discoloured bands between veins on affected shoots",
+    "action": "Mark affected vines for expert trunk inspection. Leaf symptoms alone are inconclusive.",
+    "prevent": "Ask about protecting pruning wounds in your region.",
+    "source": "https://ipm.ucanr.edu/agriculture/grape/esca-black-measles/"
+  },
+  {
+    "code": "b0_13",
+    "crop": "Grape",
+    "title": "Isariopsis leaf spot",
+    "cause": "Pseudocercospora group",
+    "signs": "Scattered spots on grape leaves",
+    "action": "Check whether spots are spreading. Several fungi look similar.",
+    "prevent": "Manage weeds and crowding for better airflow.",
+    "source": "https://fruitscout.mgcafe.uky.edu/leaf-spots-grapes"
+  },
+  {
+    "code": "b0_15",
+    "crop": "Orange",
+    "title": "Citrus greening",
+    "cause": "Huanglongbing bacterial disease",
+    "signs": "Uneven yellow blotches and misshapen fruit",
+    "action": "Contact local plant health services promptly. No curative treatment is established.",
+    "prevent": "Avoid moving suspect citrus plants.",
+    "source": "https://www.aphis.usda.gov/plant-pests-diseases/citrus-diseases/citrus-greening-and-asian-citrus-psyllid"
+  },
+  {
+    "code": "b0_16",
+    "crop": "Peach",
+    "title": "Bacterial spot",
+    "cause": "Xanthomonas arboricola pv. pruni",
+    "signs": "Small dark leaf spots that may turn into holes",
+    "action": "Inspect fruit and leaves together. Have the cause confirmed.",
+    "prevent": "Choose tolerant peach varieties for new plantings.",
+    "source": "https://extension.wvu.edu/lawn-gardening-pests/plant-disease/tree-fruit-disease/bacterial-spot"
+  },
+  {
+    "code": "b0_18",
+    "crop": "Bell pepper",
+    "title": "Bacterial spot",
+    "cause": "Xanthomonas bacteria",
+    "signs": "Small brown spots on foliage or raised spots on fruit",
+    "action": "Avoid handling wet foliage and clean tools between plants.",
+    "prevent": "Use clean transplants and remove old crop debris.",
+    "source": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-and-insect-management/bacterial-spot-of-tomato-and-pepper"
+  },
+  {
+    "code": "b0_28",
+    "crop": "Tomato",
+    "title": "Bacterial spot",
+    "cause": "Xanthomonas bacteria",
+    "signs": "Small brown spots on foliage or raised spots on fruit",
+    "action": "Avoid handling wet foliage and clean tools between plants.",
+    "prevent": "Use clean transplants and remove old crop debris.",
+    "source": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-and-insect-management/bacterial-spot-of-tomato-and-pepper"
+  },
+  {
+    "code": "b0_20",
+    "crop": "Potato",
+    "title": "Early blight",
+    "cause": "Alternaria fungi",
+    "signs": "Dark spots with rings, often on older leaves",
+    "action": "Water near the soil. If confirmed, carefully remove affected leaves without stripping the plant.",
+    "prevent": "Clean tools and rotate away from tomato and potato.",
+    "source": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/early-blight-in-tomato-and-potato"
+  },
+  {
+    "code": "b0_29",
+    "crop": "Tomato",
+    "title": "Early blight",
+    "cause": "Alternaria fungi",
+    "signs": "Dark spots with rings, often on older leaves",
+    "action": "Water near the soil. If confirmed, carefully remove affected leaves without stripping the plant.",
+    "prevent": "Clean tools and rotate away from tomato and potato.",
+    "source": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/early-blight-in-tomato-and-potato"
+  },
+  {
+    "code": "b0_21",
+    "crop": "Potato",
+    "title": "Late blight",
+    "cause": "Phytophthora infestans",
+    "signs": "Fast-expanding brown areas, sometimes with white growth below",
+    "action": "Seek same-day confirmation from a local crop adviser. Inspect nearby tomato and potato plants.",
+    "prevent": "Keep leaves dry with ground-level watering and start with healthy planting material.",
+    "source": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/late-blight"
+  },
+  {
+    "code": "b0_30",
+    "crop": "Tomato",
+    "title": "Late blight",
+    "cause": "Phytophthora infestans",
+    "signs": "Fast-expanding brown areas, sometimes with white growth below",
+    "action": "Seek same-day confirmation from a local crop adviser. Inspect nearby tomato and potato plants.",
+    "prevent": "Keep leaves dry with ground-level watering and start with healthy planting material.",
+    "source": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/late-blight"
+  },
+  {
+    "code": "b0_25",
+    "crop": "Squash",
+    "title": "Powdery mildew",
+    "cause": "Cucurbit powdery mildew fungi",
+    "signs": "White powdery patches on leaves",
+    "action": "Check both sides of older leaves and monitor spread.",
+    "prevent": "Choose resistant varieties and avoid excess nitrogen.",
+    "source": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-and-insect-management/powdery-mildew-of-cucurbits"
+  },
+  {
+    "code": "b0_26",
+    "crop": "Strawberry",
+    "title": "Leaf scorch",
+    "cause": "Diplocarpon earlianum",
+    "signs": "Purple-brown spots that merge into dry areas",
+    "action": "Use ground-level watering and inspect other leaves.",
+    "prevent": "Allow space between plants and irrigate early.",
+    "source": "https://ipm.ucanr.edu/home-and-landscape/leaf-scorch-of-strawberries/"
+  },
+  {
+    "code": "b0_31",
+    "crop": "Tomato",
+    "title": "Leaf mold",
+    "cause": "Passalora fulva",
+    "signs": "Pale patches above olive growth on leaf undersides",
+    "action": "Ventilate enclosed growing spaces and avoid wetting leaves.",
+    "prevent": "Clean greenhouse surfaces between crops.",
+    "source": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-leaf-mold"
+  },
+  {
+    "code": "b0_32",
+    "crop": "Tomato",
+    "title": "Septoria leaf spot",
+    "cause": "Septoria lycopersici",
+    "signs": "Small pale-centred spots with dark edges",
+    "action": "Water at soil level and avoid handling wet plants.",
+    "prevent": "Support plants so air circulates between leaves.",
+    "source": "https://extension.umn.edu/garden-and-home/yard-and-garden/yard-and-garden-problems/tomato-leaf-spot-diseases"
+  },
+  {
+    "code": "b0_33",
+    "crop": "Tomato",
+    "title": "Two-spotted spider mites",
+    "cause": "Tetranychus urticae",
+    "signs": "Pale speckles and fine webbing",
+    "action": "Check leaf undersides with a lens. If mites are confirmed, rinse them off with water.",
+    "prevent": "Monitor during hot dry weather and avoid water stress.",
+    "source": "https://extension.umn.edu/garden-and-home/yard-and-garden/yard-and-garden-insects/spider-mites"
+  },
+  {
+    "code": "b0_34",
+    "crop": "Tomato",
+    "title": "Target spot",
+    "cause": "Corynespora cassiicola",
+    "signs": "Expanding spots on leaves or fruit",
+    "action": "Inspect nearby seedlings and manage weeds. Confirm the cause before treatment.",
+    "prevent": "Avoid placing new crops beside older affected plants.",
+    "source": "https://apps.lucidcentral.org/pppw_v11/text/web_mini/entities/tomato_target_spot_163.htm"
+  },
+  {
+    "code": "b0_35",
+    "crop": "Tomato",
+    "title": "Yellow leaf curl",
+    "cause": "Tomato yellow leaf curl virus",
+    "signs": "Small curled yellow leaves and stunted growth",
+    "action": "Inspect for whiteflies and request confirmation.",
+    "prevent": "Use resistant varieties and separate new plantings from affected crops.",
+    "source": "https://ipm.ucanr.edu/agriculture/tomato/tomato-yellow-leaf-curl/"
+  },
+  {
+    "code": "b0_36",
+    "crop": "Tomato",
+    "title": "Tomato mosaic",
+    "cause": "Tomato mosaic virus",
+    "signs": "Mottled light and dark patches or distorted leaves",
+    "action": "Wash hands with soap before touching other plants. Seek a diagnostic test.",
+    "prevent": "Use resistant varieties and clean tools.",
+    "source": "https://pnwhandbooks.org/plantdisease/host-disease/tomato-solanum-lycopersicum-tomato-mosaic"
+  }
+]

@@ -1,3 +1,4 @@
+// AeroGreen B0 opt-in v1
 import {feedback} from '../../../utils/feedback';
 import React, { useState } from 'react';
 import {
@@ -27,7 +28,13 @@ import {
   pickPlantPhotoFromGallery,
 } from '../../../utils/plantImagePicker';
 
+import {TestPanel} from './AGPhase3Panel';
 const CROP_OPTIONS = ['Tomato','Potato'];
+
+const TEST_CROPS = [
+  'Apple', 'Blueberry', 'Cherry', 'Corn', 'Grape', 'Orange', 'Peach',
+  'Bell pepper', 'Potato', 'Raspberry', 'Soybean', 'Squash', 'Strawberry', 'Tomato',
+];
 
 export function ImagePreview({ navigation, route }) {
   const [imageAsset, setImageAsset] = useState(route?.params?.imageAsset || null);
@@ -41,25 +48,27 @@ export function ImagePreview({ navigation, route }) {
   const [uploadProgress, setUploadProgress] = useState(0);
 
   const affectedPart = demoScenario ? route?.params?.presetPart || 'Leaf' : 'Leaf';
-  const ready=Boolean(__DEV__ && demoScenario)||CROP_OPTIONS.includes(plantType);
+  const [candidate, setCandidate] = useState(false);
+  const crops = candidate ? TEST_CROPS : CROP_OPTIONS;
+  const ready=Boolean(__DEV__ && demoScenario)||crops.includes(plantType);
   const validation = validateSelectedPlantImage(imageAsset);
 
   async function handleRetake() {
     const next = await capturePlantPhotoFromCamera();
     if (next) {
-      setPlantType(''); setDemoScenario(''); setImageAsset(next);
+      setCandidate(false); setPlantType(''); setDemoScenario(''); setImageAsset(next);
     }
   }
 
   async function handleChangeImage() {
     const next = await pickPlantPhotoFromGallery();
     if (next) {
-      setPlantType(''); setDemoScenario(''); setImageAsset(next);
+      setCandidate(false); setPlantType(''); setDemoScenario(''); setImageAsset(next);
     }
   }
 
   function handleRemoveImage() {
-    setPlantType(''); setDemoScenario(''); setImageAsset(null);
+    setCandidate(false); setPlantType(''); setDemoScenario(''); setImageAsset(null);
   }
 
   async function handleAnalyze() {
@@ -76,6 +85,7 @@ export function ImagePreview({ navigation, route }) {
     try {
       const report = await cropDoctorService.analyzePlantImage({
         imageAsset,
+        candidate,
         plantType: plantType || null,
         affectedPart: affectedPart || null,
         symptomDescription: symptomDescription || null,
@@ -122,12 +132,27 @@ export function ImagePreview({ navigation, route }) {
           style={styles.bodyScroll}
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled">
+          <TestPanel asset={imageAsset} navigation={navigation} retake={handleRetake}
+            gallery={handleChangeImage} initialCrop={route?.params?.b0Crop} demo={demoScenario} locked={analyzing}>
           {demoScenario ? <Card style={styles.card}><Text style={styles.sectionTitle}>Reference example</Text><Text style={styles.label}>This uses a saved answer. Choose a new photo to run the model.</Text></Card> :
           <Card style={styles.card}>
+            {__DEV__ && (
+              <Pressable accessibilityRole="switch" accessibilityState={{checked:candidate}}
+                disabled={analyzing}
+                onPress={() => { setCandidate(!candidate); setPlantType(''); }}
+                style={{backgroundColor:colors.softGreen,padding:14,borderRadius:12,marginBottom:12}}>
+                <Text style={{color:colors.primary,fontWeight:'700'}}>
+                  Experimental candidate 01 · {candidate ? 'On' : 'Off'}
+                </Text>
+                <Text style={{color:colors.textSecondary,marginTop:4}}>
+                  {candidate ? 'Testing only · not field validated. Confirm the crop below. Scores are uncalibrated across all 38 classes.' : 'Pilot selected. Tap to test the candidate for this photo.'}
+                </Text>
+              </Pressable>
+            )}
             <Text style={styles.sectionTitle}>1 · Which plant is this?</Text>
-            <View style={{flexDirection:'row',gap:10}}>
-              {CROP_OPTIONS.map(crop=><Pressable key={crop} accessibilityRole="radio" accessibilityState={{checked:plantType===crop}} onPress={()=>setPlantType(crop)}
-                 style={{flex:1,minHeight:48,borderRadius:14,justifyContent:'center',alignItems:'center',backgroundColor:plantType===crop?colors.primary:colors.softGreen}}>
+            <View style={{flexDirection:'row',flexWrap:'wrap',gap:10}}>
+              {crops.map(crop=><Pressable key={crop} accessibilityRole="radio" accessibilityState={{checked:plantType===crop}} onPress={()=>setPlantType(crop)}
+                 style={{flex:1,minWidth:candidate?112:0,minHeight:48,borderRadius:14,justifyContent:'center',alignItems:'center',backgroundColor:plantType===crop?colors.primary:colors.softGreen}}>
                   <Text style={{fontWeight:'700',fontSize:16,color:plantType===crop?'white':colors.primary}}>{plantType===crop?'✓ ':''}{crop}</Text>
               </Pressable>)}
             </View>
@@ -148,8 +173,9 @@ export function ImagePreview({ navigation, route }) {
           </Card>
           <Button title={demoScenario?'View sample':plantType?'Check '+plantType.toLowerCase()+' leaf':'Select a crop first'}
             onPress={handleAnalyze} disabled={!validation.valid || !ready || analyzing} icon={<Sparkles size={17} color="white"/>}/>
-          {!demoScenario&&<Text style={{marginVertical:12,fontSize:13,lineHeight:19,color:colors.textSecondary}}>Checks healthy appearance, early blight and late blight only. Notes do not affect the model score.</Text>}
+          {!candidate&&!demoScenario&&<Text style={{marginVertical:12,fontSize:13,lineHeight:19,color:colors.textSecondary}}>Checks healthy appearance, early blight and late blight only. Notes do not affect the model score.</Text>}
           <TextInputField label="Notes (optional)" value={symptomDescription} onChangeText={setSymptomDescription} multiline placeholder="When did you notice the change?"/>
+          </TestPanel>
         </ScrollView>
       </KeyboardAvoidingView>
 

@@ -1,3 +1,4 @@
+// AeroGreen Garden polish v1
 import { syncReminders } from '../../services/growthService';
 import OfflinePlans from './OfflinePlans';
 import { AuthContext } from '../../context/AuthContext';
@@ -49,9 +50,9 @@ export function MyGardens({ navigation: nav }) {
         <Tap
           accessibilityLabel="Search gardens"
           onPress={() => toggle(true)}
-          style={[s.icon, { backgroundColor: c.softGreen }]}
+          style={[s.icon, { backgroundColor: 'rgba(255,255,255,0.16)' }]}
         >
-          <Search color={c.primary} size={21} />
+          <Search color={c.white} size={21} />
         </Tap>
       }
       menu
@@ -59,15 +60,16 @@ export function MyGardens({ navigation: nav }) {
     >
       {!q && <ImageBackground
         source={AppImages.banners.kitchenGardening}
-        imageStyle={{ borderRadius: 23 }}
+        style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: '#24332D' }}
+        imageStyle={{ borderRadius: 20 }}
       >
-        <View style={[s.hero, { backgroundColor: '#103B2BC7' }]}>
-          <Text style={[s.kicker, { color: c.softGreen }]}>GARDEN JOURNAL</Text>
+        <View style={{padding: 18, gap: 9, backgroundColor: 'rgba(10, 18, 15, 0.56)'}}>
+          <Text style={[s.kicker, { color: c.white }]}>GARDEN JOURNAL</Text>
           <Text style={[s.heading, { color: c.white }]}>Your growing spaces</Text>
           <Text style={{ color: c.white, lineHeight: 21 }}>
             Keep measurements, sunlight and water details together for each garden.
           </Text>
-          <Btn label="+  Create garden" light onPress={() => nav.navigate('GardenForm')} />
+          <Btn label="+  Create garden" light style={{ backgroundColor: c.white, borderRadius: 13, marginTop: 4 }} onPress={() => nav.navigate('GardenForm')} />
         </View>
       </ImageBackground>}
       <View style={s.row}>

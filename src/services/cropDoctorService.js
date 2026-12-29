@@ -1,18 +1,33 @@
+// AeroGreen Hybrid5E 01
+// AeroGreen B0 opt-in v1
 import apiClient, { getApiBaseOrigin, getCurrentAccessToken } from './apiClient';
 import { normalizeUploadAsset } from '../utils/imageValidation';
 
 export const cropDoctorService = {
+  async b0Status() {
+    const {data} = await apiClient.get('/crop-doctor/candidate-status');
+    return data;
+  },
   async analyzePlantImage({
+    b0Test = false, hybridTest = false,
     imageAsset,
     plantType = null,
     affectedPart = null,
     symptomDescription = null,
     demoScenario = null,
+    candidate = false,
     onUploadProgress = null,
   }) {
     const formData = new FormData();
     formData.append('image', normalizeUploadAsset(imageAsset));
+    if (b0Test || hybridTest) {
+      formData.append('engine', hybridTest ? 'hybrid5e' : 'b0');
+      formData.append('single_leaf', 'true');
+    }
 
+    if (__DEV__ && candidate) {
+      formData.append('model', 'candidate_01');
+    }
     if (plantType && plantType.trim()) {
       formData.append('plant_type', plantType.trim());
     }

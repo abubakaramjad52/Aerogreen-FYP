@@ -1,4 +1,6 @@
+// AeroGreen FarmerDesk v1
 import React, { useEffect, useState } from 'react';
+import {DeskProvider} from '../components/SupportDesk';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { ROUTES } from '../constants/routes';
@@ -23,7 +25,7 @@ const navTheme = {
 };
 
 export default function RootNavigation() {
-  const { isAuthenticated, isInitializing } = useAuth();
+  const { user, isAuthenticated, isInitializing } = useAuth();
   const [onboardingChecked, setOnboardingChecked] = useState(false);
   const [hasSeenOnboarding, setHasSeenOnboarding] = useState(false);
 
@@ -53,7 +55,7 @@ export default function RootNavigation() {
   // Single root NavigationContainer switches cleanly between authenticated and public stacks.
   return (
     <>
-      <NavigationContainer theme={navTheme}>
+      <DeskProvider key={isAuthenticated?user?.id:'guest'}>{onChange=><NavigationContainer onStateChange={onChange} theme={navTheme}>
         {isAuthenticated ? (
           <MainStack />
         ) : (
@@ -63,7 +65,7 @@ export default function RootNavigation() {
             }
           />
         )}
-      </NavigationContainer>
+      </NavigationContainer>}</DeskProvider>
       <FeedbackHost key={isAuthenticated ? 'signed-in' : 'public'} />
     </>
   );

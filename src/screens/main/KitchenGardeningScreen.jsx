@@ -1,3 +1,4 @@
+// AeroGreen FarmerDesk v1
 import React, { useState } from 'react';
 import {
   Image,
@@ -26,15 +27,17 @@ import { Button } from '../../components/common/Button';
 import { ScreenHeader } from '../../components/common/ScreenHeader';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { ROUTES } from '../../constants/routes';
+import {useChoices,Quantity} from './PlantChoices';
 import { KITCHEN_PLANTS } from '../../data/kitchenGardeningData';
 import { colors, radii, shadows, spacing, typography } from '../../theme';
 
-const FILTERS = ['All', 'Seeds', 'Vegetables', 'Herbs', 'Spring', 'Summer', 'Cool'];
+const FILTERS = ['All', 'My plants', 'Seeds', 'Vegetables', 'Herbs', 'Spring', 'Summer', 'Cool'];
 
 export function KitchenGardeningScreen({ navigation }) {
   const [filter, setFilter] = useState('All');
   const [search, setSearch] = useState('');
 
+  const choices=useChoices();
   const filtered = KITCHEN_PLANTS.filter(item => {
     const q = search.trim().toLowerCase();
     if (q) {
@@ -46,6 +49,7 @@ export function KitchenGardeningScreen({ navigation }) {
       if (!matchText) return false;
     }
 
+    if(filter==='My plants')return !!choices.items[item.id];
     if (filter === 'All') return true;
     if (filter === 'Seeds') return item.propagation.toLowerCase().includes('seed');
     if (filter === 'Vegetables') return item.category === 'Vegetable';
@@ -90,7 +94,8 @@ export function KitchenGardeningScreen({ navigation }) {
           </View>
         </View>
 
-        {/* Search Input */}
+        <Text style={{color:'#104B36',fontWeight:'700',marginBottom:10}}>My plants · {Object.keys(choices.items).length} varieties · {Object.values(choices.items).reduce((a,b)=>a+b,0)} plants</Text>
+<Text style={{marginBottom:12,color:'#48665A'}}>{choices.info||'Use + to plan your plants. Saved on this device.'}</Text>
         <View style={styles.searchBox}>
           <Search size={17} color={colors.textSecondary} />
           <TextInput
@@ -148,9 +153,9 @@ export function KitchenGardeningScreen({ navigation }) {
                   <Text style={styles.name}>
                     {plant.name} ({plant.urduName})
                   </Text>
-                  <Text style={styles.scientific}>{plant.scientificName}</Text>
+                  <Text style={styles.scientific}>{plant.scientificName}</Text><StatusBadge label={plant.propagation} tone="success" />
                 </View>
-                <StatusBadge label={plant.propagation} tone="success" />
+                <Quantity choices={choices} plant={plant}/>
               </View>
 
               <View style={styles.quickPillRow}>

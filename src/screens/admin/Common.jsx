@@ -1,3 +1,5 @@
+// AeroGreen AdminMarket 01
+// AeroGreen Doctor4 integration
 import React, { useCallback, useState, useRef } from 'react';
 import {
   ActivityIndicator,
@@ -160,31 +162,31 @@ export function Page({ title, nav, back = false, feed, children }) {
       edges={back ? ['top', 'bottom', 'left', 'right'] : ['top', 'left', 'right']}
       style={{ flex: 1, backgroundColor: c.background }}
     >
-      <View style={[s.row, { paddingHorizontal: 16, paddingVertical: 12 }]}>
+      <View style={[s.row, { paddingHorizontal: 16, paddingVertical: 12, backgroundColor: "#104B36" }]}>
         <Tap
           accessibilityLabel={back ? 'Go back' : 'Open menu'}
-          style={s.icon}
+          style={[s.icon,{backgroundColor:'rgba(255,255,255,0.16)'}]}
           onPress={() => (back ? nav.goBack() : nav.getParent().openDrawer())}
         >
-          {back ? <ArrowLeft color={c.primary} /> : <Menu color={c.primary} />}
+          {back ? <ArrowLeft color='white' /> : <Menu color='white' />}
         </Tap>
         <View style={{ flex: 1 }}>
-          <Text style={s.tag}>AEROGREEN / ADMIN</Text>
-          <Text style={s.heading}>{title}</Text>
+          <Text style={[s.tag,{color:'white'}]}>AEROGREEN / ADMIN</Text>
+          <Text style={[s.heading,{color:'white'}]}>{title}</Text>
         </View>
         <Tap
           accessibilityLabel="Notifications"
-          style={s.icon}
+          style={[s.icon,{backgroundColor:'rgba(255,255,255,0.16)'}]}
           onPress={() => nav.navigate(ROUTES.NOTIFICATIONS)}
         >
-          <Bell color={c.primary} size={20} />
+          <Bell color='white' size={20} />
         </Tap>
       </View>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           ref={scroll}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ gap: 14, paddingHorizontal: 16, paddingBottom: 36 }}
+          contentContainerStyle={{ gap: 14, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 36 }}
           refreshControl={
             feed ? (
               <RefreshControl

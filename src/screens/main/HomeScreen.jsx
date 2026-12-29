@@ -1,3 +1,4 @@
+// AeroGreen FarmerDesk v1
 import React, { useCallback, useState } from 'react';
 import {
   Image,
@@ -850,7 +851,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     marginBottom: spacing.sm,
   },
-  modulesGrid: {
+  modulesGrid: { alignItems:'stretch',
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
@@ -896,7 +897,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  moduleBody: {
+  moduleBody: { flexGrow:1,
     padding: spacing.md,
     paddingTop: spacing.md,
   },
@@ -913,9 +914,7 @@ const styles = StyleSheet.create({
     minHeight: 30,
   },
   moduleFoot: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: spacing.xs + 2,
+    flexDirection:'row',alignItems:'center',marginTop:'auto',paddingTop:8,
   },
   moduleOpen: {
     ...typography.micro,

@@ -1,3 +1,4 @@
+// AeroGreen FarmerDesk v1
 import ForecastInfo from '../../components/common/ForecastInfo';
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -55,7 +56,8 @@ export function WeatherScreen({ navigation, route }) {
       <ScreenHeader
         title="Weather"
         subtitle="7-day forecast"
-        onBack={() => navigation.goBack()}
+        onMenu={route?.name==='GardenWeather'?()=>navigation.getParent()?.openDrawer():undefined}
+        onBack={route?.name==='GardenWeather'?undefined:()=>navigation.goBack()}
         rightElement={
           <Pressable accessibilityRole="button" accessibilityLabel="My GPS" onPress={handleUseGps} style={styles.gpsBtn} disabled={gpsLoading}>
             <MapPin size={15} color={colors.primary} />

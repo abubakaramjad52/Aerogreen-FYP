@@ -1,3 +1,5 @@
+// AeroGreen Doctor4 integration
+import LeafStatus from './src/components/doctor4/LeafStatus';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -18,6 +20,7 @@ function App() {
             </AuthProvider>
           </LanguageProvider>
         </ThemeProvider>
+        <LeafStatus/>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

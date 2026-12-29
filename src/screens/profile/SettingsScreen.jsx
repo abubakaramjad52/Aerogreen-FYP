@@ -1,3 +1,4 @@
+// AeroGreen Doctor4 integration
 import {feedback} from '../../utils/feedback';
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
@@ -143,7 +144,7 @@ export function SettingsScreen({ navigation }) {
           {[
             { key: 'notify_field_events', label: 'Field saved & boundary version events' },
             { key: 'notify_analysis_ready', label: 'Land & suitability analysis completion' },
-            { key: 'notify_task_reminders', label: 'Farm task reminders & updates' },
+            { key: 'notify_task_reminders', label: 'Farm tasks & plant rechecks' },
             { key: 'notify_weather_alerts', label: 'Weather outlook updates' },
           ].map(item => (
             <View key={item.key} style={styles.switchRow}>

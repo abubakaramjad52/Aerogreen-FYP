@@ -43,6 +43,12 @@ class AlternativeConditionItem(BaseModel):
     note: str
 
 
+class CandidatePrediction(AlternativeConditionItem):
+    label: str
+    crop: str
+    score_percent: float = Field(ge=0, le=100)
+
+
 class CropDoctorReportResponse(BaseModel):
     id: uuid.UUID
     scan_id: uuid.UUID
@@ -56,7 +62,7 @@ class CropDoctorReportResponse(BaseModel):
     condition_code: str
     condition_name: str
     condition_category: str
-    alternative_conditions: list[AlternativeConditionItem]
+    alternative_conditions: list[CandidatePrediction | AlternativeConditionItem]
     confidence_score: float | None
     is_illustrative_score: bool
     severity: str | None

@@ -1,3 +1,7 @@
+// AeroGreen Hybrid5E 01
+// AeroGreen Doctor4 integration
+import {Shortcuts} from '../../../components/doctor4/Care';
+// AeroGreen B0 opt-in v1
 import React, { useCallback, useState } from 'react';
 import {
   FlatList,
@@ -164,13 +168,14 @@ export function CropDoctor({ navigation }) {
             <View style={styles.demoTag}>
               <Text style={styles.demoTagText}>EXPERIMENTAL · LEAF CHECK</Text>
             </View>
-            <Text style={styles.heroTitle}>Check a tomato or potato leaf</Text>
+            <Text style={styles.heroTitle}>Check a leaf</Text>
             <Text style={styles.heroSub}>
-              Take a photo of one whole leaf. Then choose Tomato or Potato.
+              Photograph one whole leaf. Pilot supports tomato and potato.
             </Text>
           </View>
         </View>
 
+        <Shortcuts navigation={navigation}/>
         {/* Native Camera & Gallery Upload Section */}
         <View style={styles.sectionWrap}>
           <ImageUploadCard onTakePhoto={handleTakePhoto} onPickGallery={handlePickGallery} />
@@ -284,7 +289,7 @@ export function CropDoctor({ navigation }) {
                         {item.condition_category} · {formatDateShort(item.created_at)}
                       </Text>
                       <StatusBadge
-                        label={item.is_saved ? 'Saved Report' : item.analysis_mode==='ml_model'?'Test model':'Demo Scan'}
+                        label={item.is_saved ? 'Saved Report' : item.analysis_mode==='ml_model'?(item.model_version?.startsWith('hybrid-5e-') ? 'Hybrid test' : item.model_version?.startsWith('b0-test-')?'B0 test':'Pilot'):'Demo Scan'}
                         tone={item.is_saved ? 'success' : 'neutral'}
                         style={styles.mtXs}
                       />

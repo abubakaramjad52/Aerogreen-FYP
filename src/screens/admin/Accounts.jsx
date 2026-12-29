@@ -1,3 +1,5 @@
+// AeroGreen FarmerDesk v1
+import {Review} from '../../components/SupportDesk';
 import React, { useState } from 'react';
 import { View, Text } from 'react-native';
 import {
@@ -75,7 +77,7 @@ export function Accounts({ navigation: nav }) {
             {u.phone}
           </Text>
           <Text style={s.body}>Last login · {stamp(u.last_login)}</Text>
-          {u.editable ? (
+          {u.editable&&u.active&&!u.archived&&<Review uid={u.id}/>}{u.editable ? (
             u.archived ? (
               action(u, 'restore', 'Restore account')
             ) : (
